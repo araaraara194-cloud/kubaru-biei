@@ -3,9 +3,8 @@ services:
     name: kubaru-biei
     runtime: python
     plan: free
-    rootDir: kubaru-biei
-    buildCommand: pip install -r requirements.txt
-    startCommand: python server.py
+    buildCommand: cd kubaru-biei 2>/dev/null; pip install -r requirements.txt
+    startCommand: cd kubaru-biei 2>/dev/null; python server.py
     healthCheckPath: /health
     envVars:
       - key: PYTHON_VERSION
