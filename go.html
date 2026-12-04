@@ -56,6 +56,12 @@ a.btn,button{display:block;width:100%;text-align:center;text-decoration:none;fon
     <a class="btn" href="/trip">AIを使わずにブラウザで使う</a>
     <a class="btn" href="/hokkaido/biei/">日付ごとの混雑予報を見る</a>
   </div>
+  <div class="card" style="text-align:center">
+    <label>このページのQRコード</label>
+    <div id="qr" style="width:180px;height:180px;margin:6px auto"></div>
+    <p class="hint">同行者のスマホで読み取ると、このページが開きます。パソコンで開いているときは、スマホで読み取って続きをどうぞ。</p>
+    <a class="btn" href="/qr" target="_blank">印刷用のQRポスターを開く</a>
+  </div>
   <p class="foot"><a href="/admin">運営者の方へ（管理画面）</a></p>
 </div>
 <script>
@@ -86,5 +92,7 @@ $('gemini').onclick=async()=>{
 };
 refresh();
 </script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>try{new QRCode(document.getElementById('qr'),{text:location.origin+'/',width:180,height:180})}catch(e){document.getElementById('qr').textContent=location.origin+'/'}</script>
 </body>
 </html>
