@@ -149,7 +149,7 @@ def day_page(win: Window, base: str, day: str) -> str:
 
 
 def sitemap(base: str) -> str:
-    urls = [f"{base}/", f"{base}/trip", f"{base}/hokkaido/", f"{base}/hokkaido/biei/"] + \
+    urls = [f"{base}/", f"{base}/go", f"{base}/trip", f"{base}/hokkaido/", f"{base}/hokkaido/biei/"] + \
            [f"{base}/hokkaido/biei/{d}" for d in _days()]
     items = "".join(f"<url><loc>{u}</loc><changefreq>hourly</changefreq></url>" for u in urls)
     return f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{items}</urlset>'

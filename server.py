@@ -316,7 +316,7 @@ async def llms(request: Request):
 - {base}/hokkaido/biei/  … 日付ごとの予報ページ（HTML）と JSON（{base}/hokkaido/biei/YYYY-MM-DD.json）
 
 ## ツール
-get_options, hold_plan, confirm_plan, cancel_plan, replan, report_visit, get_congestion, list_spots, get_rules, reset_demo
+get_options, hold_plan, confirm_plan, cancel_plan, replan, report_visit, get_congestion, get_data_quality, list_spots, get_rules, reset_demo
 
 ## 人が見る画面
 - 旅行者向け: {base}/trip
@@ -332,6 +332,13 @@ async def robots(request: Request):
 
 
 # ------------------------------------------------------------------ 旅行者向けページ（登録なしで使う）
+@mcp.custom_route("/go", methods=["GET"])
+async def go_page(request: Request):
+    """QRコードの行き先: 旅行者のAI（Claude・ChatGPT・Gemini）に、くばるを使う頼み文を入れて開く"""
+    forecast.track(request, "QR入口")
+    return HTMLResponse((ROOT / "go.html").read_text(encoding="utf-8"))
+
+
 @mcp.custom_route("/trip", methods=["GET"])
 async def trip_page(request: Request):
     forecast.track(request, "旅行者ページ")

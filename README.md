@@ -30,6 +30,8 @@
 
 ## 登録なしで使う（旅行者向け）
 
+- **QRコードから Claude に登録**: `/go` の「Claude にくばるを追加する」は、名前とURLを入れた状態で Claude の「カスタムコネクタを追加」画面を開く（`https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=…&connectorUrl=…`）。旅行者は「追加」を押すだけ。無料プランは1つまで、Team・Enterprise は管理者のみ
+- **QRコードから自分のAIで**: `https://<your-app>.onrender.com/go` を開き、希望を書いて「Claude で開く」「ChatGPT で開く」を押すと、くばるのURLが入った頼み文がAIに入った状態で開く（Gemini は頼み文をコピーして貼る）。ライブ画面のQRコードはこのページを指す
 - **ブラウザで**: `https://<your-app>.onrender.com/trip` を開くだけ（QRコードはライブ画面に表示）
 - **AIに貼るだけ**: Claude・Gemini・ChatGPT に `https://<your-app>.onrender.com/p/明日の午後、青い池に絶対行きたい。人混みは苦手` を貼って「この中から選んで」と頼む。選んだ案の「押さえる」URLを開けば確定
 
@@ -109,6 +111,7 @@ python sim.py         # 導入前後のシミュレーションだけ動かす
 | `server.py` | MCPサーバー、URL版の入口、ライブ画面用API |
 | `dashboard.html` | ライブ画面（混み具合ヒートマップ、届いた予定、シミュレーション比較） |
 | `forecast.py` | 公開の混雑予報ページ・JSON・sitemap、AIアクセスの記録 |
+| `go.html` | QRコードの行き先（自分のAIでくばるを使う入口） |
 | `trip.html` | 旅行者向けページ（登録なしで提案・確定・当日の組み直し） |
 | `server.json` / `publish-mcp.yml` | 公式MCPレジストリへの登録用 |
 

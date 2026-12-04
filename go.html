@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>くばるAI — あなたのAIで美瑛の回り方を組む</title>
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--ink:#1f2328;--sub:#5f6672;--line:#e3e1da;--acc:#2a6f97}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.6}
+.wrap{max-width:560px;margin:0 auto;padding:18px 16px 40px}
+h1{font-size:21px;margin:6px 0 4px}
+.lead{color:var(--sub);font-size:14px;margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+label{display:block;font-weight:600;font-size:14px;margin:0 0 6px}
+textarea{font:inherit;width:100%;min-height:90px;border:1px solid var(--line);border-radius:10px;padding:10px;resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{border:1px solid var(--line);border-radius:999px;padding:4px 11px;font-size:13px;background:#fff;cursor:pointer}
+a.btn,button{display:block;width:100%;text-align:center;text-decoration:none;font:inherit;font-weight:600;border-radius:12px;padding:13px;margin-top:10px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.primary{background:var(--acc)!important;border-color:var(--acc)!important;color:#fff!important}
+.hint{font-size:12.5px;color:var(--sub);margin:8px 0 0}
+.done{color:#3b8a5a;font-size:13px;min-height:1em;margin-top:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>あなたのAIで、美瑛をすいている時間に回る</h1>
+  <p class="lead">いつも使っているAI（Claude・ChatGPT・Gemini）に、くばるAIを使って回り方を組んでもらいます。アプリの追加はいりません。</p>
+  <div class="card">
+    <label for="wish">どんな1日にしたいですか</label>
+    <textarea id="wish">明日10時に美瑛駅を出発。青い池には絶対に行きたい。景色のいい場所とカフェにも寄りたい。人混みは苦手。</textarea>
+    <div class="chips">
+      <span class="chip" data-t="時間はずらせます。">時間はずらせる</span>
+      <span class="chip" data-t="この時間しか動けません。">時間は動かせない</span>
+      <span class="chip" data-t="ケンとメリーの木にも行きたい。">ケンとメリーの木</span>
+      <span class="chip" data-t="温泉にも入りたい。">温泉</span>
+      <span class="chip" data-t="写真をたくさん撮りたい。">写真</span>
+    </div>
+  </div>
+  <div class="card">
+    <label>Claude にくばるを登録する（1回だけ）</label>
+    <a class="btn primary" id="install" target="_blank" rel="noopener">Claude にくばるを追加する</a>
+    <p class="hint">開いた画面で「追加」を押すと、くばるが Claude のコネクタとして登録されます。以後は Claude に「くばるで明日の美瑛の回り方を組んで」と話すだけで使えます。登録したら、下の「登録済みの Claude で頼む」を押してください。無料プランで追加できるカスタムコネクタは1つまでです。会社・学校の Claude（Team・Enterprise）では、管理者しか追加できません。</p>
+    <a class="btn" id="claude_mcp" target="_blank" rel="noopener">登録済みの Claude で頼む</a>
+  </div>
+  <div class="card">
+    <label>登録しないで使う</label>
+    <a class="btn" id="claude" target="_blank" rel="noopener">Claude で開く</a>
+    <a class="btn" id="chatgpt" target="_blank" rel="noopener">ChatGPT で開く</a>
+    <button id="gemini">Gemini で使う（頼み文をコピーして開く）</button>
+    <p class="done" id="msg"></p>
+    <p class="hint">AIがくばるのページを読み、混む時間を避けた案を出します。気に入った案があれば、AIに「この案で押さえて」と伝えてください。</p>
+  </div>
+  <div class="card">
+    <a class="btn" href="/trip">AIを使わずにブラウザで使う</a>
+  </div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const base=location.origin;
+function prompt(){
+  const w=$('wish').value.trim()||'明日、美瑛を回りたい';
+  const url=base+'/p/'+encodeURIComponent(w);
+  return `くばるAI（美瑛の観光の混雑を配る窓口）を使って、美瑛の回り方を組んでください。\n次のページを開いて、書かれている候補（最大3案）を比べて見せてください。混み具合の数字はページの値をそのまま使い、自分で推測しないでください。\n${url}\n\n私の希望: ${w}\n\n私が案を選んだら、その案の「押さえる」のURLを開いて確定してください。`;
+}
+function mcpPrompt(){
+  const w=$('wish').value.trim()||'明日、美瑛を回りたい';
+  return `くばる（kubaru-biei）のコネクタを使って、美瑛の回り方を組んでください。絶対に行きたい場所と、興味がある場所・ことは分けて渡してください。候補を比べて見せ、私が選んだら仮押さえして、了承したら確定してください。\n\n私の希望: ${w}`;
+}
+function refresh(){
+  $('install').href='https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName='+encodeURIComponent('kubaru-biei')+'&connectorUrl='+encodeURIComponent(base+'/mcp');
+  $('claude_mcp').href='https://claude.ai/new?q='+encodeURIComponent(mcpPrompt());
+  const p=encodeURIComponent(prompt());
+  $('claude').href='https://claude.ai/new?q='+p;
+  $('chatgpt').href='https://chatgpt.com/?q='+p;
+}
+document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{$('wish').value=($('wish').value.trim()+' '+c.dataset.t).trim();refresh()});
+$('wish').addEventListener('input',refresh);
+$('gemini').onclick=async()=>{
+  try{await navigator.clipboard.writeText(prompt());$('msg').textContent='頼み文をコピーしました。Geminiに貼り付けて送ってください。'}
+  catch(e){$('msg').textContent='コピーできませんでした。上の希望の文とこのページのURLをGeminiに伝えてください。'}
+  window.open('https://gemini.google.com/app','_blank');
+};
+refresh();
+</script>
+</body>
+</html>

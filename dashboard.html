@@ -64,7 +64,7 @@ code{background:#f0efe9;padding:2px 6px;border-radius:6px;font-size:12.5px;word-
     <div class="row" style="margin-top:12px;align-items:flex-start;gap:16px">
       <div id="qr" style="width:96px;height:96px"></div>
       <div class="foot" style="flex:1;min-width:220px">
-        <b style="color:var(--ink)">旅行者は登録なしで使えます</b><br>
+        <b style="color:var(--ink)">旅行者は登録なしで使えます</b>（QRコード → 自分のAIで使う入口 <a href="/go">/go</a>）<br>
         ブラウザで: <a id="tripurl" href="/trip"></a><br>
         AIに貼るだけ: <code id="purl"></code><br>
         公開の混雑予報（AI向け）: <a href="/hokkaido/biei/">/hokkaido/biei/</a><br>
@@ -125,7 +125,7 @@ const color=u=>u<0.5?'#e8f3ec':u<0.75?'#f6efc9':u<0.9?'#f6d9a8':u<=1?'#f2b8a8':'
 $('mcpurl').textContent=location.origin+'/mcp';
 $('tripurl').textContent=location.origin+'/trip';$('tripurl').href='/trip';
 $('purl').textContent=location.origin+'/p/明日、青い池に絶対行きたい。人混みは苦手';
-try{new QRCode($('qr'),{text:location.origin+'/trip',width:96,height:96})}catch(e){}
+try{new QRCode($('qr'),{text:location.origin+'/go',width:96,height:96})}catch(e){}
 const d0=new Date();const days=[0,1,2,3].map(k=>{const d=new Date(d0.getTime()+k*864e5);return d.toLocaleDateString('sv-SE',{timeZone:'Asia/Tokyo'})});
 $('day').innerHTML=days.map((d,i)=>`<option value="${d}">${['今日','明日','明後日','3日後'][i]}（${d.slice(5)}）</option>`).join('');
 const day=()=>$('day').value;
