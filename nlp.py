@@ -113,6 +113,10 @@ def read_wish(w: World, request: str) -> dict:
     elif re.search(r"ひとり|一人|1人旅", t):
         out["party"] = 1
     # 混雑・柔軟性
+    if re.search(r"ゆっくり|のんびり|少なめ|詰め込みたくない", t):
+        out["pace"] = "slow"
+    elif re.search(r"たくさん回|できるだけ多く|詰め込", t):
+        out["pace"] = "packed"
     if re.search(r"人混み.{0,3}(苦手|嫌|避け)|混雑.{0,3}(避け|苦手|嫌)|空いて|静か", t):
         out["crowd"] = "low"
     elif re.search(r"混んでても|混雑.{0,3}(平気|気にしない)", t):
@@ -129,7 +133,8 @@ def read_wish(w: World, request: str) -> dict:
 
 def build_wish(w: World, request: str = "", day: str = "", start_time: str = "", end_time: str = "",
                must_visit=None, want_to_visit=None, interests=None, party: int = 0, crowd_tolerance: str = "",
-               time_flexibility: str = "", destination_flexibility: str = "", start_place: str = "") -> Wish:
+               time_flexibility: str = "", destination_flexibility: str = "", start_place: str = "",
+               pace: str = "", avoid=None, preference_source: str = "") -> Wish:
     """構造化された値を優先し、足りないところだけ自由文から補う"""
     r = read_wish(w, request) if request else {}
     must = [x for x in (resolve_spot(w, m) for m in (must_visit or [])) if x] or r.get("must", [])
@@ -141,6 +146,12 @@ def build_wish(w: World, request: str = "", day: str = "", start_time: str = "",
             if it == tag or any(x.lower() in it.lower() for x in words):
                 tags.append(tag)
     tags = list(dict.fromkeys(tags)) or r.get("interests", [])
+    avoid_tags = []
+    for it in (avoid or []):
+        for tag, words in w.interest_words.items():
+            if it == tag or any(x.lower() in it.lower() for x in words):
+                avoid_tags.append(tag)
+    avoid_tags = [t for t in dict.fromkeys(avoid_tags) if t not in tags]
     d = resolve_day(day) if day else r.get("day", resolve_day(""))
     st = parse_time(start_time) if start_time else r.get("start")
     en = parse_time(end_time) if end_time else r.get("end")
@@ -153,4 +164,6 @@ def build_wish(w: World, request: str = "", day: str = "", start_time: str = "",
     return Wish(day=d, start=st, end=en, start_place=resolve_place(w, start_place) if start_place else r.get("start_place", "biei_station"),
                 must=must, likes=likes, interests=tags, party=party or r.get("party", 2),
                 crowd=pick(crowd_tolerance, "crowd", "mid"), time_flex=pick(time_flexibility, "time_flex", "mid"),
-                dest_flex=pick(destination_flexibility, "dest_flex", "mid"), request=request)
+                dest_flex=pick(destination_flexibility, "dest_flex", "mid"), request=request,
+                pace=pace if pace in ("slow", "normal", "packed") else r.get("pace", "normal"),
+                avoid=avoid_tags, pref_source="inferred" if preference_source == "inferred" else "stated")

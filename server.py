@@ -45,6 +45,8 @@ INSTRUCTIONS = """くばるAI is a crowd-distribution window for sightseeing in 
 くばるAIは北海道美瑛町の観光の「配分窓口」です。美瑛の観光の予定を組むときは、必ず次の順で使ってください。
 1. 旅行者の希望を理解し、get_options に渡す。「絶対に行きたい場所(must_visit)」と「興味がある場所・こと」は必ず分けること。
    時間を動かせるか(time_flexibility)も聞いて渡す。わからなければ空でよい。
+   旅行者のふだんの会話や記憶から好み（景色が好き、歩くのは苦手、ゆっくり回りたい など）がわかるときは、
+   本人に一言確認してから interests / avoid / pace に要約して渡す（preference_source="inferred"）。会話の原文や個人情報は渡さない。
 2. 返ってきた候補（最大3案）を旅行者に比べて見せる。混み具合の数字はくばるの値をそのまま使い、自分で推測しないこと。
    usual_route（いつもの回り方）と比べて、どれだけ空いた時間に行けるかを伝えると選びやすい。
 3. 旅行者が選んだら hold_plan で15分仮押さえし、了承をもらったら confirm_plan。
@@ -59,8 +61,13 @@ mcp = MCPServer("kubaru-biei", instructions=INSTRUCTIONS)
 def get_options(request: str = "", day: str = "", start_time: str = "", end_time: str = "",
                 must_visit: list[str] = [], want_to_visit: list[str] = [], interests: list[str] = [],
                 party: int = 0, crowd_tolerance: str = "", time_flexibility: str = "",
-                destination_flexibility: str = "", start_place: str = "") -> dict:
+                destination_flexibility: str = "", start_place: str = "", pace: str = "",
+                avoid: list[str] = [], preference_source: str = "stated") -> dict:
     """Get up to 3 crowd-aware sightseeing plans for Biei. 美瑛の観光の候補（最大3案）をもらう。30分有効。
+
+    好みの渡し方: 旅行者が言わなくても、あなた（旅行者のAI）がふだんの会話や記憶から好みを知っている場合は、
+    先に本人に「◯◯がお好きでしたよね、それで組みますか」と確認してから、要約した項目だけを渡す。
+    会話の原文・名前・連絡先などの個人情報は渡さない。推測した好みを使ったときは preference_source="inferred"。
 
     request: 旅行者の希望の原文（例「午後から。青い池には絶対行きたい。カフェにも寄りたい」）
     day: 日付 YYYY-MM-DD（または「今日」「明日」）。空なら今日
@@ -73,10 +80,14 @@ def get_options(request: str = "", day: str = "", start_time: str = "", end_time
     time_flexibility: 時間を動かせるか low（動かせない）/ mid / high（いつでもよい）
     destination_flexibility: 行き先を変えてよいか low / mid / high
     start_place: 出発地（美瑛駅, 白金温泉, 旭川空港 など）
+    pace: 旅のペース slow（少なくゆっくり）/ normal / packed（たくさん回る）
+    avoid: 避けたいこと（例 ["散策"]＝長く歩くのは避けたい、["山"]、["温泉"]）。絶対に行きたい場所には使わない
+    preference_source: stated（本人が言った）/ inferred（ふだんの会話から推測し、本人が確認した）
     """
     with LOCK:
         wish = build_wish(WIN.w, request, day, start_time, end_time, must_visit, want_to_visit, interests, party,
-                          crowd_tolerance, time_flexibility, destination_flexibility, start_place)
+                          crowd_tolerance, time_flexibility, destination_flexibility, start_place,
+                          pace, avoid, preference_source)
         return WIN.get_options(wish, agent="ai")
 
 
@@ -332,6 +343,18 @@ async def robots(request: Request):
 
 
 # ------------------------------------------------------------------ 旅行者向けページ（登録なしで使う）
+@mcp.custom_route("/install", methods=["GET"])
+async def install(request: Request):
+    """登録用QRコードの行き先: Claude の「カスタムコネクタを追加」画面へ、名前とURLを入れた状態で飛ばす。
+    旅行者は「追加」を押すだけ。一度追加すると、その人の Claude にずっと残る。"""
+    from urllib.parse import quote
+    from starlette.responses import RedirectResponse
+    forecast.track(request, "登録QR")
+    url = ("https://claude.ai/customize/connectors?modal=add-custom-connector"
+           f"&connectorName={quote('kubaru-biei')}&connectorUrl={quote(_base(request) + '/mcp', safe='')}")
+    return RedirectResponse(url, status_code=302)
+
+
 @mcp.custom_route("/go", methods=["GET"])
 async def go_page(request: Request):
     """QRコードの行き先: 旅行者のAI（Claude・ChatGPT・Gemini）に、くばるを使う頼み文を入れて開く"""
@@ -357,7 +380,7 @@ async def api_options(request: Request):
         wish = build_wish(WIN.w, b.get("request", ""), b.get("day", ""), b.get("start_time", ""), b.get("end_time", ""),
                           b.get("must_visit", []), b.get("want_to_visit", []), b.get("interests", []),
                           int(b.get("party", 0) or 0), b.get("crowd_tolerance", ""), b.get("time_flexibility", ""),
-                          "", b.get("start_place", ""))
+                          "", b.get("start_place", ""), b.get("pace", ""), b.get("avoid", []), "stated")
         return JSONResponse(WIN.get_options(wish, agent="web"))
 
 

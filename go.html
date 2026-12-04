@@ -49,7 +49,7 @@ a.btn,button{display:block;width:100%;text-align:center;text-decoration:none;fon
     <a class="btn" id="chatgpt" target="_blank" rel="noopener">ChatGPT で開く</a>
     <button id="gemini">Gemini で使う（頼み文をコピーして開く）</button>
     <p class="done" id="msg"></p>
-    <p class="hint">AIがくばるのページを読み、混む時間を避けた案を出します。気に入った案があれば、AIに「この案で押さえて」と伝えてください。</p>
+    <p class="hint">AIがくばるのページを読み、混む時間を避けた案を出します。あなたのAIが普段の会話から知っている好みも、確認したうえで参考にします（会話の中身はくばるには送られません）。気に入った案があれば、AIに「この案で押さえて」と伝えてください。</p>
   </div>
   <div class="card">
     <a class="btn" href="/trip">AIを使わずにブラウザで使う</a>
@@ -61,14 +61,14 @@ const base=location.origin;
 function prompt(){
   const w=$('wish').value.trim()||'明日、美瑛を回りたい';
   const url=base+'/p/'+encodeURIComponent(w);
-  return `くばるAI（美瑛の観光の混雑を配る窓口）を使って、美瑛の回り方を組んでください。\n次のページを開いて、書かれている候補（最大3案）を比べて見せてください。混み具合の数字はページの値をそのまま使い、自分で推測しないでください。\n${url}\n\n私の希望: ${w}\n\n私が案を選んだら、その案の「押さえる」のURLを開いて確定してください。`;
+  return `くばるAI（美瑛の観光の混雑を配る窓口）を使って、美瑛の回り方を組んでください。\n次のページを開いて、書かれている候補（最大3案）を比べて見せてください。混み具合の数字はページの値をそのまま使い、自分で推測しないでください。\n${url}\n\n私の希望: ${w}\n\nあなたが普段の会話から知っている私の好み（景色・食べ物・歩くのが苦手かどうか・旅のペースなど）があれば、それも踏まえて3案から選ぶのを手伝ってください。私の好みを使うときは、先に一言確認してください。\n私が案を選んだら、その案の「押さえる」のURLを開いて確定してください。`;
 }
 function mcpPrompt(){
   const w=$('wish').value.trim()||'明日、美瑛を回りたい';
-  return `くばる（kubaru-biei）のコネクタを使って、美瑛の回り方を組んでください。絶対に行きたい場所と、興味がある場所・ことは分けて渡してください。候補を比べて見せ、私が選んだら仮押さえして、了承したら確定してください。\n\n私の希望: ${w}`;
+  return `くばる（kubaru-biei）のコネクタを使って、美瑛の回り方を組んでください。絶対に行きたい場所と、興味がある場所・ことは分けて渡してください。\nあなたが普段の会話から知っている私の好み（景色・食べ物・歩くのが苦手かどうか・旅のペースなど）があれば、先に「こういう好みで組んでいいですか」と確認してから、くばるに要約だけを渡してください（会話の中身や個人情報は渡さないでください）。\n候補を比べて見せ、私が選んだら仮押さえして、了承したら確定してください。\n\n私の希望: ${w}`;
 }
 function refresh(){
-  $('install').href='https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName='+encodeURIComponent('kubaru-biei')+'&connectorUrl='+encodeURIComponent(base+'/mcp');
+  $('install').href=base+'/install';
   $('claude_mcp').href='https://claude.ai/new?q='+encodeURIComponent(mcpPrompt());
   const p=encodeURIComponent(prompt());
   $('claude').href='https://claude.ai/new?q='+p;

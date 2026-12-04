@@ -238,6 +238,9 @@ class Wish:
     time_flex: str = "mid"           # 時間の柔軟性 low / mid / high
     dest_flex: str = "mid"           # 目的地の柔軟性 low / mid / high
     request: str = ""
+    pace: str = "normal"             # 旅のペース slow（少なくゆっくり）/ normal / packed（たくさん回る）
+    avoid: list = field(default_factory=list)      # 避けたいこと（タグ）。必須の場所には使わない
+    pref_source: str = "stated"      # 好みの出どころ stated（本人が言った）/ inferred（AIが普段の会話から推測し、本人が確認）
 
     @property
     def priority(self) -> bool:
@@ -250,6 +253,7 @@ class Wish:
 
 REST_TAGS = {"休憩", "カフェ", "食事", "買い物"}          # 興味がなくても待ち時間に立ち寄りやすい場所の印
 FILLER_HEADROOM = 0.7                                # 待ち時間の行き先は、この人を足しても利用率70%以下の時だけ使う
+PACE_STOPS = {"slow": 3, "normal": 5, "packed": 7}   # ペースごとの、1日に回る場所の上限
 MAX_WAIT = {"low": 30, "mid": 90, "high": 180}       # 1か所あたりの待ち・後ろ倒しの上限（分）
 MUST_WAIT = {"low": 30, "mid": 300, "high": 480}     # 絶対に行きたい場所は、時間をずらしてでも空いている時に入れる
 ACCEPT = {"low": 0.5, "mid": 0.7, "high": 0.85}      # シミュレーションで提案を受け入れる確率
@@ -466,11 +470,14 @@ class Window:
         cands = [c for c in dict.fromkeys(wish.must + wish.likes) if w.car_ok(c, wish.day)]
         want = set(wish.interests)
         for tag in wish.interests:                     # 興味ごとに一番人気の場所を1つ
-            best = max((s for s in w.spots.values() if tag in s.tags and w.car_ok(s.id, wish.day)),
+            best = max((s for s in w.spots.values() if tag in s.tags and w.car_ok(s.id, wish.day)
+                        and not (set(s.tags) & set(wish.avoid))),
                        key=lambda s: s.popularity, default=None)
             if best and best.id not in cands and len(cands) < 6:
                 cands.append(best.id)
-        scored = sorted((s for s in w.spots.values() if s.id not in cands and w.car_ok(s.id, wish.day)),
+        avoid = set(wish.avoid)
+        scored = sorted((s for s in w.spots.values() if s.id not in cands and w.car_ok(s.id, wish.day)
+                         and not (set(s.tags) & avoid)),
                         key=lambda s: (-len(set(s.tags) & want), -s.popularity))
         for s in scored:
             if len(cands) >= 6:
@@ -494,6 +501,8 @@ class Window:
         for s in w.spots.values():
             if s.id in exclude or not w.car_ok(s.id, wish.day):
                 continue
+            if set(s.tags) & set(wish.avoid):
+                continue                               # 避けたいことに当たる場所は、待ち時間の行き先にもしない
             fit = len(set(s.tags) & want) + (0.5 if set(s.tags) & REST_TAGS else 0)
             if fit == 0:
                 continue                               # 興味がなく休憩にも向かない場所には送らない
@@ -549,6 +558,8 @@ class Window:
                     p = self._schedule(order, wish, tab, now_min)
                     if p and p["stops"]:
                         plans.append(self._score(p, wish, len(cands)))
+        cap = PACE_STOPS.get(wish.pace, 5)
+        plans = [p for p in plans if len(p["stops"]) <= cap] or plans
         if not plans:
             return []
         picks, seen = [], set()
@@ -621,6 +632,13 @@ class Window:
                 "stops": [{"name": x["name"], "arrive": fmt(x["arrive"]), "crowd": crowd_word(x["util"])}
                           for x in naive["stops"]],
                 "busiest": crowd_word(naive["peak_util"]),
+            },
+            "preferences_used": {
+                "must_visit": [self.w.spots[x].short for x in wish.must],
+                "want_to_visit": [self.w.spots[x].short for x in wish.likes],
+                "interests": wish.interests, "avoid": wish.avoid, "pace": wish.pace,
+                "crowd_tolerance": wish.crowd, "time_flexibility": wish.time_flex,
+                "source": "本人が言った" if wish.pref_source == "stated" else "AIが普段の会話から推測（本人の確認が必要）",
             },
             "next": f"旅行者が選んだら hold_plan(offer_id='{oid}', plan_no=番号) で15分仮押さえ、了承後に confirm_plan。",
             "note": "混み具合はデモ用の仮データからの予測です。施設の予約ではありません。",

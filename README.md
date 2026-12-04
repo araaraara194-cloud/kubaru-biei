@@ -30,7 +30,7 @@
 
 ## 登録なしで使う（旅行者向け）
 
-- **QRコードから Claude に登録**: `/go` の「Claude にくばるを追加する」は、名前とURLを入れた状態で Claude の「カスタムコネクタを追加」画面を開く（`https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=…&connectorUrl=…`）。旅行者は「追加」を押すだけ。無料プランは1つまで、Team・Enterprise は管理者のみ
+- **QRコードから Claude に登録**: `/install` は、Claude の「カスタムコネクタを追加」画面へ転送する（ライブ画面の右のQRコード）。`/go` の「Claude にくばるを追加する」も同じ。追加画面は、名前とURLを入れた状態で Claude の「カスタムコネクタを追加」画面を開く（`https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=…&connectorUrl=…`）。旅行者は「追加」を押すだけ。無料プランは1つまで、Team・Enterprise は管理者のみ
 - **QRコードから自分のAIで**: `https://<your-app>.onrender.com/go` を開き、希望を書いて「Claude で開く」「ChatGPT で開く」を押すと、くばるのURLが入った頼み文がAIに入った状態で開く（Gemini は頼み文をコピーして貼る）。ライブ画面のQRコードはこのページを指す
 - **ブラウザで**: `https://<your-app>.onrender.com/trip` を開くだけ（QRコードはライブ画面に表示）
 - **AIに貼るだけ**: Claude・Gemini・ChatGPT に `https://<your-app>.onrender.com/p/明日の午後、青い池に絶対行きたい。人混みは苦手` を貼って「この中から選んで」と頼む。選んだ案の「押さえる」URLを開けば確定
