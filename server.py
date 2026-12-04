@@ -211,6 +211,16 @@ def _base(request: Request) -> str:
 
 @mcp.custom_route("/", methods=["GET"])
 async def home(request: Request):
+    """旅行者向けのトップ（QRの行き先もここ）"""
+    forecast.track(request, "旅行者トップ")
+    return HTMLResponse((ROOT / "go.html").read_text(encoding="utf-8"))
+
+
+@mcp.custom_route("/admin", methods=["GET"])
+async def admin_page(request: Request):
+    """運営者向けの管理画面。KUBARU_ADMIN_TOKEN を設定すると ?token= が必要"""
+    if not _admin_ok(request.query_params.get("token", "")):
+        return HTMLResponse("<meta charset=utf-8><p style='font-family:sans-serif;padding:2em'>管理画面は運営者専用です。URLに ?token=合言葉 をつけて開いてください。<br><a href='/'>旅行者向けの画面へ</a></p>", status_code=403)
     return HTMLResponse((ROOT / "dashboard.html").read_text(encoding="utf-8"))
 
 
@@ -221,6 +231,8 @@ async def health(request: Request):
 
 @mcp.custom_route("/api/state", methods=["GET"])
 async def api_state(request: Request):
+    if not _admin_ok(request.query_params.get("token", "")):
+        return JSONResponse({"ok": False, "error": "forbidden"}, status_code=403)
     day = resolve_day(request.query_params.get("day", ""))
     with LOCK:
         return JSONResponse({"now": now_jst().strftime("%Y-%m-%d %H:%M"), "congestion": WIN.congestion(day),
@@ -231,6 +243,8 @@ async def api_state(request: Request):
 @mcp.custom_route("/api/simulate", methods=["GET"])
 async def api_simulate(request: Request):
     q = request.query_params
+    if not _admin_ok(q.get("token", "")):
+        return JSONResponse({"ok": False, "error": "forbidden"}, status_code=403)
     n = max(20, min(400, int(q.get("n", 150))))
     day = resolve_day(q.get("day", ""))
     runs = max(1, min(5, int(q.get("runs", 3))))
@@ -330,15 +344,15 @@ async def llms(request: Request):
 get_options, hold_plan, confirm_plan, cancel_plan, replan, report_visit, get_congestion, get_data_quality, list_spots, get_rules, reset_demo
 
 ## 人が見る画面
-- 旅行者向け: {base}/trip
-- 窓口の様子: {base}/
+- 旅行者向けトップ: {base}/ （ブラウザで使う: {base}/trip）
+- 運営者向け管理画面: {base}/admin （合言葉が必要な場合あり）
 """)
 
 
 @mcp.custom_route("/robots.txt", methods=["GET"])
 async def robots(request: Request):
     # 旅行者のAI（Claude・Gemini・ChatGPT）がURLを読めるように、/p/ と /b/ は許可する
-    return PlainTextResponse("User-agent: *\nAllow: /\nDisallow: /api/\n\n"
+    return PlainTextResponse("User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /admin\n\n"
                              f"Sitemap: {_base(request)}/sitemap.xml\n# AIエージェント向けの説明: {_base(request)}/llms.txt\n")
 
 

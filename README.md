@@ -10,6 +10,17 @@
 
 > 駐車台数・ふだんの混み具合・滞在時間・移動時間は、すべてデモ用の仮の値です。
 
+## 画面の分け方
+
+| URL | だれ向け | 中身 |
+|---|---|---|
+| `/` | 旅行者 | トップ（QRの行き先）。自分のAI（Claude・ChatGPT・Gemini）で使う／Claudeに登録／ブラウザで使う／混雑予報 |
+| `/trip` | 旅行者 | AIを使わずにブラウザで予定を組む |
+| `/hokkaido/biei/` | 旅行者・AI | 日付ごとの混雑予報（JSなし） |
+| `/admin` | 運営者 | 混み具合ヒートマップ、届いた予定、計測、検証結果、デモ操作 |
+
+Render の環境変数 `KUBARU_ADMIN_TOKEN` を設定すると、`/admin` と運営者用API（`/api/state`・`/api/simulate`・デモ・リセット）は `?token=合言葉` が必要になります（例: `/admin?token=xxxx`）。旅行者用API（`/api/options` など）と MCP は合言葉なしで使えます。`/go` は以前のQR用に残してあり、`/` と同じページです。
+
 ## 何をするか
 
 1. 旅行者がAIに希望を話す（例「明日10時から。青い池は絶対。景色とカフェ。人混みは苦手」）
@@ -31,7 +42,7 @@
 ## 登録なしで使う（旅行者向け）
 
 - **QRコードから Claude に登録**: `/install` は、Claude の「カスタムコネクタを追加」画面へ転送する（ライブ画面の右のQRコード）。`/go` の「Claude にくばるを追加する」も同じ。追加画面は、名前とURLを入れた状態で Claude の「カスタムコネクタを追加」画面を開く（`https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=…&connectorUrl=…`）。旅行者は「追加」を押すだけ。無料プランは1つまで、Team・Enterprise は管理者のみ
-- **QRコードから自分のAIで**: `https://<your-app>.onrender.com/go` を開き、希望を書いて「Claude で開く」「ChatGPT で開く」を押すと、くばるのURLが入った頼み文がAIに入った状態で開く（Gemini は頼み文をコピーして貼る）。ライブ画面のQRコードはこのページを指す
+- **QRコードから自分のAIで**: `https://<your-app>.onrender.com/` を開き、希望を書いて「Claude で開く」「ChatGPT で開く」を押すと、くばるのURLが入った頼み文がAIに入った状態で開く（Gemini は頼み文をコピーして貼る）。ライブ画面のQRコードはこのページを指す
 - **ブラウザで**: `https://<your-app>.onrender.com/trip` を開くだけ（QRコードはライブ画面に表示）
 - **AIに貼るだけ**: Claude・Gemini・ChatGPT に `https://<your-app>.onrender.com/p/明日の午後、青い池に絶対行きたい。人混みは苦手` を貼って「この中から選んで」と頼む。選んだ案の「押さえる」URLを開けば確定
 
@@ -109,7 +120,7 @@ python sim.py         # 導入前後のシミュレーションだけ動かす
 | `nlp.py` | 自由文の読み取り（予備。ふだんはAIが構造化して渡す） |
 | `sim.py` | 導入前後のシミュレーション |
 | `server.py` | MCPサーバー、URL版の入口、ライブ画面用API |
-| `dashboard.html` | ライブ画面（混み具合ヒートマップ、届いた予定、シミュレーション比較） |
+| `dashboard.html` | 管理画面 `/admin`（混み具合ヒートマップ、届いた予定、シミュレーション比較） |
 | `forecast.py` | 公開の混雑予報ページ・JSON・sitemap、AIアクセスの記録 |
 | `go.html` | QRコードの行き先（自分のAIでくばるを使う入口） |
 | `trip.html` | 旅行者向けページ（登録なしで提案・確定・当日の組み直し） |

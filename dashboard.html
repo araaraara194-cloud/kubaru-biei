@@ -50,6 +50,7 @@ code{background:#f0efe9;padding:2px 6px;border-radius:6px;font-size:12.5px;word-
 </head>
 <body>
 <header>
+  <p style="margin:0 0 4px;font-size:12px"><span style="background:#1f2328;color:#fff;border-radius:6px;padding:2px 8px">管理画面</span> <a href="/" style="color:#5f6672;margin-left:8px">旅行者向けの画面を開く →</a></p>
   <h1>くばるAI <small>美瑛の配分窓口 — 混雑を見せるのではなく、流れを配る</small></h1>
   <p class="lead">旅行者のAI（スマホのClaude・Gemini）が窓口に予定を頼むと、駐車場×30分の上限を守りながら、必要な人に必要な時間を配ります。</p>
 </header>
@@ -65,7 +66,7 @@ code{background:#f0efe9;padding:2px 6px;border-radius:6px;font-size:12.5px;word-
       <div style="text-align:center"><div id="qr" style="width:96px;height:96px"></div><div class="foot">自分のAIで使う</div></div>
       <div style="text-align:center"><div id="qr2" style="width:96px;height:96px"></div><div class="foot">Claudeに登録</div></div>
       <div class="foot" style="flex:1;min-width:220px">
-        <b style="color:var(--ink)">旅行者は登録なしで使えます</b>（左のQR → 自分のAIで使う入口 <a href="/go">/go</a>）<br>
+        <b style="color:var(--ink)">旅行者は登録なしで使えます</b>（左のQR → 自分のAIで使う入口 <a href="/">/</a>）<br>
         右のQR → Claude にくばるを登録（「追加」を押すだけで、以後ずっと使える） <a href="/install">/install</a><br>
         ブラウザで: <a id="tripurl" href="/trip"></a><br>
         AIに貼るだけ: <code id="purl"></code><br>
@@ -127,7 +128,7 @@ const color=u=>u<0.5?'#e8f3ec':u<0.75?'#f6efc9':u<0.9?'#f6d9a8':u<=1?'#f2b8a8':'
 $('mcpurl').textContent=location.origin+'/mcp';
 $('tripurl').textContent=location.origin+'/trip';$('tripurl').href='/trip';
 $('purl').textContent=location.origin+'/p/明日、青い池に絶対行きたい。人混みは苦手';
-try{new QRCode($('qr'),{text:location.origin+'/go',width:96,height:96});new QRCode($('qr2'),{text:location.origin+'/install',width:96,height:96})}catch(e){}
+try{new QRCode($('qr'),{text:location.origin+'/',width:96,height:96});new QRCode($('qr2'),{text:location.origin+'/install',width:96,height:96})}catch(e){}
 const d0=new Date();const days=[0,1,2,3].map(k=>{const d=new Date(d0.getTime()+k*864e5);return d.toLocaleDateString('sv-SE',{timeZone:'Asia/Tokyo'})});
 $('day').innerHTML=days.map((d,i)=>`<option value="${d}">${['今日','明日','明後日','3日後'][i]}（${d.slice(5)}）</option>`).join('');
 const day=()=>$('day').value;
@@ -140,7 +141,7 @@ function heat(slots,rows,cell){
 }
 async function refresh(){
   try{
-    const r=await fetch('/api/state?day='+day());const s=await r.json();
+    const r=await fetch('/api/state?day='+day()+'&token='+encodeURIComponent(TOKEN));const s=await r.json();
     $('now').textContent='現在 '+s.now;
     const c=s.congestion;
     $('nopark').innerHTML=(c.closed_today||[]).map(x=>`<b style="color:var(--ink)">${x.name}</b>: この日は閉鎖のため表に入れていません（${x.reason}）`).concat((c.no_parking||[]).map(x=>`<b style="color:var(--ink)">${x.name}</b>: 駐車場なしのため表に入れていません（車の目的地にしない）。${x.restrictions.length?'この日の規制: '+x.restrictions.join(' / '):''}`)).join('<br>');
@@ -167,7 +168,7 @@ function metric(label,a,b,f,lowerBetter=true,key=''){
 }
 $('simbtn').onclick=async()=>{
   $('simbtn').disabled=true;$('simstatus').textContent='計算中…（乱数のたねを変えて3回まわすので、30秒〜1分ほど）';
-  const r=await (await fetch(`/api/simulate?n=${$('simn').value}&day=${day()}`)).json();
+  const r=await (await fetch(`/api/simulate?n=${$('simn').value}&day=${day()}&token=${encodeURIComponent(TOKEN)}`)).json();
   $('simbtn').disabled=false;$('simstatus').textContent=`提案を受け入れた人 ${fmtPct(r.accepted_rate)}`;
   const A=r.A,B=r.B;RANGE={A:A.range,B:B.range};
   $('simstatus').textContent=`3回の平均（数字の下は範囲）／ 提案を受け入れた人 ${fmtPct(r.accepted_rate)}`;
