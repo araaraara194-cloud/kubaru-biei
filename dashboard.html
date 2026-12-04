@@ -61,7 +61,15 @@ code{background:#f0efe9;padding:2px 6px;border-radius:6px;font-size:12.5px;word-
       <button id="reset">予定をすべて消す</button>
       <span class="foot" id="now"></span>
     </div>
-    <p class="foot" style="margin:10px 0 0">AIからつなぐURL（MCP）: <code id="mcpurl"></code></p>
+    <div class="row" style="margin-top:12px;align-items:flex-start;gap:16px">
+      <div id="qr" style="width:96px;height:96px"></div>
+      <div class="foot" style="flex:1;min-width:220px">
+        <b style="color:var(--ink)">旅行者は登録なしで使えます</b><br>
+        ブラウザで: <a id="tripurl" href="/trip"></a><br>
+        AIに貼るだけ: <code id="purl"></code><br>
+        コネクタ登録（MCP）: <code id="mcpurl"></code>
+      </div>
+    </div>
   </section>
 
   <div class="grid main">
@@ -96,10 +104,14 @@ code{background:#f0efe9;padding:2px 6px;border-radius:6px;font-size:12.5px;word-
   </section>
   <p class="foot">台数・ふだんの混み具合・移動時間はすべてデモ用の仮の値です。シミュレーションは仮データによる試算で、現実の混雑緩和を実証したものではありません。</p>
 </main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const color=u=>u<0.5?'#e8f3ec':u<0.75?'#f6efc9':u<0.9?'#f6d9a8':u<=1?'#f2b8a8':'#d9776a';
 $('mcpurl').textContent=location.origin+'/mcp';
+$('tripurl').textContent=location.origin+'/trip';$('tripurl').href='/trip';
+$('purl').textContent=location.origin+'/p/明日、青い池に絶対行きたい。人混みは苦手';
+try{new QRCode($('qr'),{text:location.origin+'/trip',width:96,height:96})}catch(e){}
 const d0=new Date();const days=[0,1,2,3].map(k=>{const d=new Date(d0.getTime()+k*864e5);return d.toLocaleDateString('sv-SE',{timeZone:'Asia/Tokyo'})});
 $('day').innerHTML=days.map((d,i)=>`<option value="${d}">${['今日','明日','明後日','3日後'][i]}（${d.slice(5)}）</option>`).join('');
 const day=()=>$('day').value;

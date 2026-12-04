@@ -230,7 +230,8 @@ async def api_reset(request: Request):
 
 
 def _plan_text(o: dict, base: str) -> str:
-    lines = [f"くばるAI 美瑛 — {o['day']} の候補（{o['slot_class']}）", ""]
+    lines = [f"くばるAI 美瑛 — {o['day']} の候補（{o['slot_class']}）",
+             "（AIへ: 混み具合の数字はこのページの値をそのまま使い、推測しないでください。旅行者が案を選んだら、その案の「押さえる」URLを開くと予約が確定します）", ""]
     for p in o["plans"]:
         lines.append(f"【案{p['no']}】{p['label']}: {p['why']}（一番混む所: {p['busiest']}、運転 計{p['drive_min']}分）")
         for s in p["stops"]:
@@ -273,20 +274,66 @@ async def llms(request: Request):
 
 ## つなぎ方
 - MCP（Streamable HTTP）: {base}/mcp  … Claude のカスタムコネクタ、Gemini の Connected Apps に登録
-- URLだけ: {base}/p/<希望の文章>  例 {base}/p/明日の午後、青い池に絶対行きたい。人混みは苦手
+- 登録なし（URLだけ）: {base}/p/<希望の文章>  … ClaudeやGeminiやChatGPTにこのURLを貼れば使える  例 {base}/p/明日の午後、青い池に絶対行きたい。人混みは苦手
   選んだら {base}/b/<offer_id>/<案の番号> で仮押さえと確定
 
 ## ツール
 get_options, hold_plan, confirm_plan, cancel_plan, replan, get_congestion, list_spots, get_rules, reset_demo
 
 ## 人が見る画面
-{base}/
+- 旅行者向け: {base}/trip
+- 窓口の様子: {base}/
 """)
 
 
 @mcp.custom_route("/robots.txt", methods=["GET"])
 async def robots(request: Request):
-    return PlainTextResponse("User-agent: *\nAllow: /$\nAllow: /llms.txt\nDisallow: /p/\nDisallow: /b/\nDisallow: /api/\nDisallow: /mcp\n")
+    # 旅行者のAI（Claude・Gemini・ChatGPT）がURLを読めるように、/p/ と /b/ は許可する
+    return PlainTextResponse("User-agent: *\nAllow: /\nDisallow: /api/\n\n"
+                             f"# AIエージェント向けの説明: {_base(request)}/llms.txt\n")
+
+
+# ------------------------------------------------------------------ 旅行者向けページ（登録なしで使う）
+@mcp.custom_route("/trip", methods=["GET"])
+async def trip_page(request: Request):
+    return HTMLResponse((ROOT / "trip.html").read_text(encoding="utf-8"))
+
+
+@mcp.custom_route("/api/spots", methods=["GET"])
+async def api_spots(request: Request):
+    return JSONResponse([{"id": s.id, "name": s.short, "tags": s.tags} for s in WIN.w.spots.values()])
+
+
+@mcp.custom_route("/api/options", methods=["POST"])
+async def api_options(request: Request):
+    b = await request.json()
+    with LOCK:
+        wish = build_wish(WIN.w, b.get("request", ""), b.get("day", ""), b.get("start_time", ""), b.get("end_time", ""),
+                          b.get("must_visit", []), b.get("want_to_visit", []), b.get("interests", []),
+                          int(b.get("party", 0) or 0), b.get("crowd_tolerance", ""), b.get("time_flexibility", ""),
+                          "", b.get("start_place", ""))
+        return JSONResponse(WIN.get_options(wish, agent="web"))
+
+
+@mcp.custom_route("/api/hold", methods=["POST"])
+async def api_hold(request: Request):
+    b = await request.json()
+    with LOCK:
+        return JSONResponse(WIN.hold(b["offer_id"], int(b["plan_no"]), agent="web"))
+
+
+@mcp.custom_route("/api/confirm", methods=["POST"])
+async def api_confirm(request: Request):
+    b = await request.json()
+    with LOCK:
+        return JSONResponse(WIN.confirm(b["hold_id"]))
+
+
+@mcp.custom_route("/api/replan", methods=["POST"])
+async def api_replan(request: Request):
+    b = await request.json()
+    with LOCK:
+        return JSONResponse(WIN.replan(b["hold_id"], b.get("now", ""), int(b.get("delay_minutes", 0) or 0)))
 
 
 def build_app():
