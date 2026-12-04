@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>くばるAI 美瑛 — 配分窓口</title>
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--ink:#1f2328;--sub:#5f6672;--line:#e3e1da;--acc:#2a6f97;--ok:#3b8a5a;--warn:#c98a1b;--bad:#c0392b}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.6}
+header{padding:20px 20px 8px;max-width:1180px;margin:0 auto}
+h1{font-size:22px;margin:0;font-weight:700;letter-spacing:.02em}
+h1 small{font-weight:400;color:var(--sub);font-size:14px;margin-left:8px}
+.lead{color:var(--sub);margin:4px 0 0}
+main{max-width:1180px;margin:0 auto;padding:8px 20px 40px;display:grid;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.card h2{font-size:16px;margin:0 0 4px}
+.card .hint{color:var(--sub);font-size:12.5px;margin:0 0 12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button,select{font:inherit;border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;cursor:pointer}
+button.primary{background:var(--acc);border-color:var(--acc);color:#fff}
+button:disabled{opacity:.5;cursor:wait}
+code{background:#f0efe9;padding:2px 6px;border-radius:6px;font-size:12.5px;word-break:break-all}
+.grid{display:grid;gap:16px;grid-template-columns:1fr}
+@media(min-width:960px){.grid.two{grid-template-columns:1fr 1fr}.grid.main{grid-template-columns:2fr 1fr}}
+.heat{overflow-x:auto}
+.heat table{border-collapse:separate;border-spacing:2px;font-size:11.5px;width:100%}
+.heat th{font-weight:500;color:var(--sub);white-space:nowrap;text-align:left;padding-right:6px}
+.heat thead th{text-align:center;font-weight:400;padding:0}
+.heat td{height:24px;min-width:22px;border-radius:4px;text-align:center;color:#1f2328;font-variant-numeric:tabular-nums}
+.heat td.k{outline:2px solid var(--acc);outline-offset:-2px}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--sub);margin-top:8px}
+.legend span i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:4px}
+.list{max-height:360px;overflow:auto;font-size:13px}
+.item{padding:8px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:0}
+.tag{display:inline-block;font-size:11px;padding:0 6px;border-radius:999px;border:1px solid var(--line);color:var(--sub);margin-right:4px}
+.tag.p{border-color:var(--acc);color:var(--acc)}
+.tag.c{border-color:var(--ok);color:var(--ok)}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:8px 0 14px}
+.metric{border:1px solid var(--line);border-radius:10px;padding:10px}
+.metric b{display:block;font-size:12px;color:var(--sub);font-weight:500}
+.metric .v{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+.metric .v span{font-size:12px;font-weight:400;color:var(--sub)}
+.better{color:var(--ok)}
+.worse{color:var(--bad)}
+.sc{font-size:13px;font-weight:600;margin:4px 0}
+.foot{color:var(--sub);font-size:12px}
+</style>
+</head>
+<body>
+<header>
+  <h1>くばるAI <small>美瑛の配分窓口 — 混雑を見せるのではなく、流れを配る</small></h1>
+  <p class="lead">旅行者のAI（スマホのClaude・Gemini）が窓口に予定を頼むと、駐車場×30分の上限を守りながら、必要な人に必要な時間を配ります。</p>
+</header>
+<main>
+  <section class="card">
+    <div class="row">
+      <label>日付 <select id="day"></select></label>
+      <button class="primary" id="flow">仮想の旅行者AIを10組流す</button>
+      <button id="reset">予定をすべて消す</button>
+      <span class="foot" id="now"></span>
+    </div>
+    <p class="foot" style="margin:10px 0 0">AIからつなぐURL（MCP）: <code id="mcpurl"></code></p>
+  </section>
+
+  <div class="grid main">
+    <section class="card">
+      <h2>駐車場の混み具合（予測）</h2>
+      <p class="hint">数字は駐車台数に対する割合。青い枠は、くばるで配った車が入っているコマ。上限は台数の80%。</p>
+      <div class="heat" id="heat"></div>
+      <div class="legend">
+        <span><i style="background:#e8f3ec"></i>〜50%</span><span><i style="background:#f6efc9"></i>50〜75%</span>
+        <span><i style="background:#f6d9a8"></i>75〜90%</span><span><i style="background:#f2b8a8"></i>90〜100%</span>
+        <span><i style="background:#d9776a"></i>100%超</span>
+      </div>
+    </section>
+    <section class="card">
+      <h2>届いた予定</h2>
+      <p class="hint">優先枠 = 絶対に行きたい場所があり、時間を動かせない人</p>
+      <div class="list" id="bookings"></div>
+      <h2 style="margin-top:14px">窓口の動き</h2>
+      <div class="list" id="events" style="max-height:200px"></div>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>導入前後のシミュレーション</h2>
+    <p class="hint">同じ旅行者が、A「いつもの回り方（有名な順に、待たずに回る）」と B「くばるAIに聞く（提案を受け入れるのは約7割）」で動いた場合を比べます。ふだんの来訪の予測は±15%外れる前提です。</p>
+    <div class="row">
+      <label>旅行者 <select id="simn"><option>100</option><option selected>150</option><option>200</option><option>300</option></select> 組</label>
+      <button class="primary" id="simbtn">シミュレーションする</button>
+      <span class="foot" id="simstatus"></span>
+    </div>
+    <div id="simout"></div>
+  </section>
+  <p class="foot">台数・ふだんの混み具合・移動時間はすべてデモ用の仮の値です。シミュレーションは仮データによる試算で、現実の混雑緩和を実証したものではありません。</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const color=u=>u<0.5?'#e8f3ec':u<0.75?'#f6efc9':u<0.9?'#f6d9a8':u<=1?'#f2b8a8':'#d9776a';
+$('mcpurl').textContent=location.origin+'/mcp';
+const d0=new Date();const days=[0,1,2,3].map(k=>{const d=new Date(d0.getTime()+k*864e5);return d.toLocaleDateString('sv-SE',{timeZone:'Asia/Tokyo'})});
+$('day').innerHTML=days.map((d,i)=>`<option value="${d}">${['今日','明日','明後日','3日後'][i]}（${d.slice(5)}）</option>`).join('');
+const day=()=>$('day').value;
+
+function heat(slots,rows,cell){
+  const head='<thead><tr><th></th>'+slots.map((s,i)=>`<th>${s.endsWith(':00')?s.slice(0,2):''}</th>`).join('')+'</tr></thead>';
+  const body=rows.map(r=>`<tr><th>${r.name}</th>`+r.cells.map(cell).join('')+'</tr>').join('');
+  return `<table>${head}<tbody>${body}</tbody></table>`;
+}
+async function refresh(){
+  try{
+    const r=await fetch('/api/state?day='+day());const s=await r.json();
+    $('now').textContent='現在 '+s.now;
+    const c=s.congestion;
+    $('heat').innerHTML=heat(c.slots,c.rows,x=>`<td class="${x.kubaru>0?'k':''}" style="background:${color(x.util)}" title="${x.slot} ${x.cars}台 / くばる${x.kubaru}台">${Math.round(x.util*100)}</td>`);
+    $('bookings').innerHTML=s.bookings.length?s.bookings.map(b=>`<div class="item"><span class="tag ${b.priority?'p':''}">${b.priority?'優先枠':'通常枠'}</span><span class="tag ${b.status==='confirmed'?'c':''}">${{held:'仮押さえ',confirmed:'確定',cancelled:'取消',expired:'期限切れ'}[b.status]||b.status}</span> ${b.id}<br>${b.route}</div>`).join(''):'<p class="foot">まだありません。AIから頼むか、上のボタンを押してください。</p>';
+    $('events').innerHTML=s.events.map(e=>`<div class="item"><span class="foot">${e.t}</span> ${e.text}</div>`).join('')||'<p class="foot">—</p>';
+  }catch(e){$('now').textContent='接続中…'}
+}
+$('day').onchange=refresh;
+$('flow').onclick=async()=>{$('flow').disabled=true;await fetch('/api/demo_agents?n=10&day='+day(),{method:'POST'});$('flow').disabled=false;refresh()};
+$('reset').onclick=async()=>{if(!confirm('予定をすべて消しますか？'))return;await fetch('/api/reset',{method:'POST'});refresh()};
+
+function fmtPct(v){return Math.round(v*100)+'%'}
+function metric(label,a,b,f,lowerBetter=true){
+  const better=lowerBetter?b<a:b>a, same=a===b;
+  return `<div class="metric"><b>${label}</b><div class="v">${f(a)} <span>→</span> <span class="${same?'':better?'better':'worse'}" style="font-size:18px;font-weight:700">${f(b)}</span></div></div>`;
+}
+$('simbtn').onclick=async()=>{
+  $('simbtn').disabled=true;$('simstatus').textContent='計算中…（10秒ほど）';
+  const r=await (await fetch(`/api/simulate?n=${$('simn').value}&day=${day()}`)).json();
+  $('simbtn').disabled=false;$('simstatus').textContent=`提案を受け入れた人 ${fmtPct(r.accepted_rate)}`;
+  const A=r.A,B=r.B;
+  const rows=m=>Object.keys(m.util).map(k=>({name:k,cells:m.util[k]}));
+  const cell=u=>`<td style="background:${color(u)}">${Math.round(u*100)}</td>`;
+  $('simout').innerHTML=`
+   <div class="metrics">
+    ${metric('一番混んだ駐車場',A.peak_util,B.peak_util,fmtPct)}
+    ${metric('満車をこえた時間（延べ）',A.over_hours,B.over_hours,v=>v+'時間')}
+    ${metric('入りきらなかった車（延べ）',A.over_cars,B.over_cars,v=>v+'台')}
+    ${metric('空いた状態で着けた割合',A.comfy_rate,B.comfy_rate,fmtPct,false)}
+    ${metric('絶対に行きたい場所に行けた',A.must_rate,B.must_rate,fmtPct,false)}
+    ${metric('1組あたりの運転時間',A.avg_drive_min,B.avg_drive_min,v=>v+'分')}
+   </div>
+   <div class="grid two">
+    <div><div class="sc">A. いつもの回り方</div><div class="heat">${heat(r.slots,rows(A),cell)}</div></div>
+    <div><div class="sc">B. くばるAI導入後</div><div class="heat">${heat(r.slots,rows(B),cell)}</div></div>
+   </div>
+   <p class="foot">1組あたりの訪問数: A ${A.avg_spots}か所 → B ${B.avg_spots}か所（上限をこえる場所は、必須でなければ予定に入れないため）</p>`;
+};
+refresh();setInterval(refresh,3000);
+</script>
+</body>
+</html>

@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>くばるAI — 美瑛をすいている時間に回る</title>
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--ink:#1f2328;--sub:#5f6672;--line:#e3e1da;--acc:#2a6f97;--ok:#3b8a5a;--bad:#c0392b}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.6}
+.wrap{max-width:640px;margin:0 auto;padding:16px 16px 48px}
+h1{font-size:21px;margin:8px 0 2px}
+.lead{color:var(--sub);margin:0 0 16px;font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+label.t{display:block;font-weight:600;font-size:14px;margin:12px 0 6px}
+label.t:first-child{margin-top:0}
+textarea,select,input{font:inherit;width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;background:#fff}
+textarea{min-height:84px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13.5px;cursor:pointer;user-select:none;background:#fff}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.chip.must.on{background:#8a3b2a;border-color:#8a3b2a}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg span{flex:1;text-align:center;padding:8px 4px;font-size:13.5px;cursor:pointer;background:#fff}
+.seg span.on{background:var(--acc);color:#fff}
+button{font:inherit;border:0;border-radius:12px;padding:13px 16px;width:100%;cursor:pointer;font-weight:600}
+.primary{background:var(--acc);color:#fff}
+.ghost{background:#fff;border:1px solid var(--line);color:var(--ink);font-weight:500}
+button:disabled{opacity:.5}
+.hint{font-size:12.5px;color:var(--sub);margin:4px 0 0}
+.plan h3{font-size:16px;margin:0}
+.plan .why{color:var(--sub);font-size:13px;margin:0 0 10px}
+.stop{display:grid;grid-template-columns:56px 1fr;gap:8px;padding:8px 0;border-top:1px dashed var(--line)}
+.stop .time{font-weight:700;font-variant-numeric:tabular-nums}
+.badge{display:inline-block;font-size:12px;border-radius:999px;padding:0 8px;margin-left:4px}
+.tip{font-size:12.5px;color:var(--sub)}
+.sum{font-size:13px;color:var(--sub);margin:8px 0 12px}
+.usual{font-size:13px;color:var(--sub);border-left:3px solid var(--line);padding-left:10px}
+.done{border-color:var(--ok)}
+.err{color:var(--bad);font-size:13.5px}
+.foot{font-size:12px;color:var(--sub);margin-top:20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>美瑛を、すいている時間に回る</h1>
+  <p class="lead">行きたい場所を伝えると、駐車場が混む時間を避けた回り方を、くばるAIが3つまで提案します。登録やアプリは不要です。</p>
+
+  <div class="card" id="form">
+    <label class="t">どんな1日にしたいですか</label>
+    <textarea id="req" placeholder="例）青い池には絶対行きたい。景色のいい場所とカフェにも寄りたい。人混みは苦手。"></textarea>
+    <div class="two">
+      <div><label class="t">日にち</label><select id="day"></select></div>
+      <div><label class="t">出発時刻</label><input id="start" type="time" value="10:00"></div>
+    </div>
+    <label class="t">絶対に行きたい場所 <span class="hint">（空いているからと外しません）</span></label>
+    <div class="chips" id="must"></div>
+    <label class="t">興味のあること</label>
+    <div class="chips" id="likes"></div>
+    <label class="t">時間はずらせますか</label>
+    <div class="seg" id="flex"><span data-v="low">この時間しか無理</span><span data-v="mid" class="on">少しなら</span><span data-v="high">いつでもOK</span></div>
+    <label class="t">混雑は</label>
+    <div class="seg" id="crowd"><span data-v="low" class="on">避けたい</span><span data-v="mid">ふつう</span><span data-v="high">気にしない</span></div>
+    <label class="t">出発する場所</label>
+    <select id="place"><option value="美瑛駅">美瑛駅</option><option value="白金温泉">白金温泉</option><option value="旭川空港">旭川空港</option></select>
+    <div style="height:14px"></div>
+    <button class="primary" id="go">回り方を提案してもらう</button>
+    <p class="err" id="err"></p>
+  </div>
+
+  <div id="out"></div>
+  <p class="foot">混み具合はデモ用の仮データからの予測で、施設や駐車場の予約ではありません。畑や私有地には入らないでください。</p>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const TAGS=['景色','写真','カフェ','食事','温泉','滝','山','散策','夕日','買い物'];
+const today=new Date();
+$('day').innerHTML=[0,1,2,3].map(k=>{const d=new Date(today.getTime()+k*864e5).toLocaleDateString('sv-SE',{timeZone:'Asia/Tokyo'});return `<option value="${d}">${['今日','明日','明後日','3日後'][k]}（${d.slice(5).replace('-','/')}）</option>`}).join('');
+$('day').value=new Date(today.getTime()+864e5).toLocaleDateString('sv-SE',{timeZone:'Asia/Tokyo'});
+fetch('/api/spots').then(r=>r.json()).then(sp=>{$('must').innerHTML=sp.map(s=>`<span class="chip must" data-v="${s.name}">${s.name}</span>`).join('')});
+$('likes').innerHTML=TAGS.map(t=>`<span class="chip" data-v="${t}">${t}</span>`).join('');
+document.addEventListener('click',e=>{
+  const c=e.target.closest('.chip');if(c){c.classList.toggle('on');return}
+  const s=e.target.closest('.seg span');if(s){[...s.parentNode.children].forEach(x=>x.classList.remove('on'));s.classList.add('on')}
+});
+const picked=id=>[...document.querySelectorAll('#'+id+' .on')].map(x=>x.dataset.v);
+const crowdColor=t=>t.startsWith('空いて')?'#e8f3ec':t.startsWith('ふつう')?'#f6efc9':t.startsWith('やや')?'#f6d9a8':'#f2b8a8';
+let offer=null, hold=null;
+
+$('go').onclick=async()=>{
+  $('err').textContent='';
+  if(!$('req').value.trim()&&!picked('must').length&&!picked('likes').length){$('err').textContent='行きたい場所か興味のあることを、1つ以上選ぶか書いてください。';return}
+  $('go').disabled=true;$('go').textContent='考えています…';
+  try{
+    const r=await fetch('/api/options',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+      request:$('req').value,day:$('day').value,start_time:$('start').value,must_visit:picked('must'),interests:picked('likes'),
+      time_flexibility:picked('flex')[0],crowd_tolerance:picked('crowd')[0],start_place:$('place').value})});
+    offer=await r.json();render();
+  }catch(e){$('err').textContent='つながりませんでした。少し待ってからもう一度押してください（サーバーが起動中の場合があります）。'}
+  $('go').disabled=false;$('go').textContent='回り方を提案してもらう';
+};
+
+function stopsHtml(stops){return stops.map(s=>`<div class="stop"><div class="time">${s.arrive}</div><div>${s.name}<span class="badge" style="background:${crowdColor(s.crowd)}">${s.crowd}</span>${s.tips.map(t=>`<div class="tip">${t}</div>`).join('')}</div></div>`).join('')}
+function render(){
+  if(!offer.plans.length){$('out').innerHTML=`<div class="card"><p>${offer.message||'条件に合う回り方が見つかりませんでした。'}</p></div>`;return}
+  const u=offer.usual_route;
+  $('out').innerHTML=`<p class="hint" style="margin:0 0 8px">${offer.slot_class}</p>`+offer.plans.map(p=>`
+   <div class="card plan">
+    <h3>案${p.no}　${p.label}</h3><p class="why">${p.why}</p>
+    ${stopsHtml(p.stops)}
+    <p class="sum">一番混む所: ${p.busiest}　運転 計${p.drive_min}分　${p.finish}ごろ終了</p>
+    <button class="primary" onclick="doHold(${p.no})">この案にする</button>
+   </div>`).join('')+`
+   <div class="card"><div class="usual"><b>参考：いつもの回り方だと</b><br>${u.stops.map(s=>`${s.arrive} ${s.name}（${s.crowd}）`).join('<br>')}<br>一番混む所: ${u.busiest}</div></div>`;
+  $('out').scrollIntoView({behavior:'smooth'});
+}
+async function doHold(no){
+  const r=await (await fetch('/api/hold',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({offer_id:offer.offer_id,plan_no:no})})).json();
+  if(!r.ok){
+    if(r.alternatives){offer={...offer,offer_id:r.alternatives.offer_id,plans:r.alternatives.plans};render();
+      $('out').insertAdjacentHTML('afterbegin',`<div class="card"><p class="err">${r.message}</p></div>`)}
+    else{$('out').insertAdjacentHTML('afterbegin',`<div class="card"><p class="err">${r.message}</p></div>`)}
+    return}
+  hold=r;
+  $('out').innerHTML=`<div class="card plan">
+    <h3>この枠を${r.expires_in_min}分間とっておきました</h3><p class="why">確定すると、ほかの人にはこの時間を配りません。</p>
+    ${stopsHtml(r.plan.stops)}
+    <div style="height:10px"></div><button class="primary" id="cf">確定する</button>
+    <div style="height:8px"></div><button class="ghost" onclick="render()">ほかの案にもどる</button></div>`;
+  $('cf').onclick=doConfirm;
+}
+async function doConfirm(){
+  const r=await (await fetch('/api/confirm',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({hold_id:hold.hold_id})})).json();
+  if(!r.ok){$('out').insertAdjacentHTML('afterbegin',`<div class="card"><p class="err">${r.message}</p></div>`);return}
+  $('form').style.display='none';
+  $('out').innerHTML=`<div class="card plan done">
+    <h3>予定が決まりました</h3><p class="why">予定番号 ${hold.hold_id}。このページを開いたままにしておくと、当日の組み直しができます。</p>
+    ${stopsHtml(hold.plan.stops)}
+    <label class="t">当日、遅れたら</label>
+    <div class="two"><button class="ghost" onclick="doReplan(30)">30分遅れた</button><button class="ghost" onclick="doReplan(60)">1時間遅れた</button></div>
+   </div>`;
+}
+async function doReplan(min){
+  const r=await (await fetch('/api/replan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({hold_id:hold.hold_id,delay_minutes:min})})).json();
+  if(!r.ok){alert(r.message);return}
+  if(r.plan){hold.plan=r.plan}
+  $('out').innerHTML=`<div class="card plan done"><h3>${r.from}からの予定に組み直しました</h3><p class="why">${r.message}</p>${r.plan?stopsHtml(r.plan.stops):''}
+   <label class="t">さらに遅れたら</label><div class="two"><button class="ghost" onclick="doReplan(30)">30分遅れた</button><button class="ghost" onclick="doReplan(60)">1時間遅れた</button></div></div>`;
+}
+</script>
+</body>
+</html>
