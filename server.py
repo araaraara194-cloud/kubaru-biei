@@ -376,6 +376,25 @@ async def go_page(request: Request):
     return HTMLResponse((ROOT / "go.html").read_text(encoding="utf-8"))
 
 
+@mcp.custom_route("/use", methods=["GET"])
+async def use_redirect(request: Request):
+    """「くばるを使う」QRの行き先: 希望(w)を入れた頼み文つきで、旅行者のAIを開く。
+    QRを短く保つため、長い頼み文はサーバーで組み立てて転送する。ai=claude(既定)|chatgpt"""
+    from urllib.parse import quote
+    from starlette.responses import RedirectResponse
+    forecast.track(request, "使うQR")
+    w = (request.query_params.get("w", "") or "明日、美瑛を回りたい").strip()[:300]
+    page = _base(request) + "/p/" + quote(w, safe="")
+    text = ("くばるAI（美瑛の観光の混雑を配る窓口）を使って、美瑛の回り方を組んでください。\n"
+            "kubaru-biei のコネクタがあればそれを使い、なければ次のページを開いて、書かれている候補（最大3案）を比べて見せてください。"
+            "混み具合の数字はくばるの値をそのまま使い、自分で推測しないでください。\n"
+            f"{page}\n\n私の希望: {w}\n\n"
+            "あなたが普段の会話から知っている私の好みがあれば、先に一言確認してから参考にしてください（会話の中身や個人情報はくばるに渡さないでください）。\n"
+            "私が案を選んだら、仮押さえして、了承したら確定してください。")
+    dest = "https://chatgpt.com/?q=" if request.query_params.get("ai") == "chatgpt" else "https://claude.ai/new?q="
+    return RedirectResponse(dest + quote(text, safe=""), status_code=302)
+
+
 @mcp.custom_route("/qr", methods=["GET"])
 async def qr_page(request: Request):
     """印刷用のQRポスター（駐車場・案内所・発表スライドに貼る）"""

@@ -20,6 +20,7 @@ a.btn,button{display:block;width:100%;text-align:center;text-decoration:none;fon
 .primary{background:var(--acc)!important;border-color:var(--acc)!important;color:#fff!important}
 .hint{font-size:12.5px;color:var(--sub);margin:8px 0 0}
 .foot{text-align:center;font-size:12px;margin-top:22px}.foot a{color:var(--sub)}
+.qrbox{width:150px;height:150px;margin:0 auto}.qrcap{display:block;font-size:13.5px;margin-top:8px}.qrsub{display:block;font-size:11.5px;color:var(--sub);max-width:160px}
 .done{color:#3b8a5a;font-size:13px;min-height:1em;margin-top:6px}
 </style>
 </head>
@@ -36,6 +37,13 @@ a.btn,button{display:block;width:100%;text-align:center;text-decoration:none;fon
       <span class="chip" data-t="ケンとメリーの木にも行きたい。">ケンとメリーの木</span>
       <span class="chip" data-t="温泉にも入りたい。">温泉</span>
       <span class="chip" data-t="写真をたくさん撮りたい。">写真</span>
+    </div>
+  </div>
+  <div class="card" style="text-align:center">
+    <label>スマホで読み取って、くばるを使う</label>
+    <div style="display:flex;justify-content:center;gap:18px;flex-wrap:wrap;margin-top:6px">
+      <div><div id="qr_use" class="qrbox"></div><b class="qrcap">Claude でくばるを使う</b><span class="qrsub">上の希望が入った状態で開きます</span></div>
+      <div><div id="qr_install" class="qrbox"></div><b class="qrcap">Claude にくばるを登録</b><span class="qrsub">「追加」を押すと以後ずっと使えます</span></div>
     </div>
   </div>
   <div class="card">
@@ -55,12 +63,6 @@ a.btn,button{display:block;width:100%;text-align:center;text-decoration:none;fon
   <div class="card">
     <a class="btn" href="/trip">AIを使わずにブラウザで使う</a>
     <a class="btn" href="/hokkaido/biei/">日付ごとの混雑予報を見る</a>
-  </div>
-  <div class="card" style="text-align:center">
-    <label>このページのQRコード</label>
-    <div id="qr" style="width:180px;height:180px;margin:6px auto"></div>
-    <p class="hint">同行者のスマホで読み取ると、このページが開きます。パソコンで開いているときは、スマホで読み取って続きをどうぞ。</p>
-    <a class="btn" href="/qr" target="_blank">印刷用のQRポスターを開く</a>
   </div>
   <p class="foot"><a href="/admin">運営者の方へ（管理画面）</a></p>
 </div>
@@ -93,6 +95,20 @@ $('gemini').onclick=async()=>{
 refresh();
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script>try{new QRCode(document.getElementById('qr'),{text:location.origin+'/',width:180,height:180})}catch(e){document.getElementById('qr').textContent=location.origin+'/'}</script>
+<script>
+let qrUse=null;
+function drawQR(){
+  const w=document.getElementById('wish').value.trim();
+  const u=location.origin+'/use'+(w?'?w='+encodeURIComponent(w):'');
+  try{
+    if(!qrUse){qrUse=new QRCode(document.getElementById('qr_use'),{text:u,width:150,height:150,correctLevel:QRCode.CorrectLevel.L})}
+    else{qrUse.makeCode(u)}
+  }catch(e){document.getElementById('qr_use').textContent=u}
+}
+try{new QRCode(document.getElementById('qr_install'),{text:location.origin+'/install',width:150,height:150})}catch(e){}
+drawQR();
+let tq;document.getElementById('wish').addEventListener('input',()=>{clearTimeout(tq);tq=setTimeout(drawQR,300)});
+document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>setTimeout(drawQR,0)));
+</script>
 </body>
 </html>

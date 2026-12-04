@@ -15,6 +15,7 @@
 | URL | だれ向け | 中身 |
 |---|---|---|
 | `/` | 旅行者 | トップ（QRの行き先）。自分のAI（Claude・ChatGPT・Gemini）で使う／Claudeに登録／ブラウザで使う／混雑予報 |
+| `/use?w=希望` | 旅行者 | 「くばるを使う」QRの行き先。希望入りの頼み文をつけて Claude を開く（`&ai=chatgpt` で ChatGPT） |
 | `/qr` | 旅行者 | 印刷用のQRポスター（自分のAIで使う／Claudeに登録の2つ） |
 | `/trip` | 旅行者 | AIを使わずにブラウザで予定を組む |
 | `/hokkaido/biei/` | 旅行者・AI | 日付ごとの混雑予報（JSなし） |

@@ -22,7 +22,7 @@ h1{font-size:30px;margin:0 0 6px}
   <h1>美瑛を、すいている時間に回る</h1>
   <p class="lead">スマホで読み取って、いつものAI（Claude・ChatGPT・Gemini）に<br>駐車場が混む時間を避けた回り方を組んでもらえます。登録・アプリ不要。</p>
   <div class="qrs">
-    <div class="q main"><div class="box" id="q1"></div><b>自分のAIで使う</b><span>希望を書いて、AIのボタンを押すだけ</span></div>
+    <div class="q main"><div class="box" id="q1"></div><b>Claude でくばるを使う</b><span>読み取ると Claude が開き、希望を伝えるだけ</span></div>
     <div class="q"><div class="box" id="q2"></div><b>Claude に登録する</b><span>「追加」を押すと、以後ずっと Claude で使えます</span></div>
   </div>
   <p class="url" id="url"></p>
@@ -32,6 +32,6 @@ h1{font-size:30px;margin:0 0 6px}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 const o=location.origin;document.getElementById('url').textContent=o+'/';
-try{new QRCode(document.getElementById('q1'),{text:o+'/',width:220,height:220});new QRCode(document.getElementById('q2'),{text:o+'/install',width:220,height:220})}catch(e){}
+try{new QRCode(document.getElementById('q1'),{text:o+'/use',width:220,height:220});new QRCode(document.getElementById('q2'),{text:o+'/install',width:220,height:220})}catch(e){}
 </script>
 </body></html>
