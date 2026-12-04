@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>くばるAI — QRポスター</title>
+<style>
+@page{size:A4;margin:14mm}
+body{margin:0;font-family:"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;color:#1f2328;background:#fff}
+.sheet{max-width:720px;margin:0 auto;padding:28px 20px;text-align:center}
+h1{font-size:30px;margin:0 0 6px}
+.lead{font-size:16px;color:#5f6672;margin:0 0 26px}
+.qrs{display:flex;justify-content:center;gap:40px;flex-wrap:wrap}
+.q{border:2px solid #e3e1da;border-radius:16px;padding:18px 18px 12px}
+.q .box{width:220px;height:220px;margin:0 auto}
+.q b{display:block;font-size:18px;margin-top:10px}
+.q span{display:block;font-size:13px;color:#5f6672;margin-top:4px;max-width:220px}
+.main{border-color:#2a6f97}
+.url{margin-top:22px;font-size:14px;color:#5f6672;word-break:break-all}
+.note{margin-top:14px;font-size:12px;color:#5f6672}
+.print{margin-top:22px;font:inherit;font-weight:600;padding:12px 26px;border-radius:12px;border:1px solid #2a6f97;background:#2a6f97;color:#fff;cursor:pointer}
+@media print{.print{display:none}}
+</style></head><body>
+<div class="sheet">
+  <h1>美瑛を、すいている時間に回る</h1>
+  <p class="lead">スマホで読み取って、いつものAI（Claude・ChatGPT・Gemini）に<br>駐車場が混む時間を避けた回り方を組んでもらえます。登録・アプリ不要。</p>
+  <div class="qrs">
+    <div class="q main"><div class="box" id="q1"></div><b>自分のAIで使う</b><span>希望を書いて、AIのボタンを押すだけ</span></div>
+    <div class="q"><div class="box" id="q2"></div><b>Claude に登録する</b><span>「追加」を押すと、以後ずっと Claude で使えます</span></div>
+  </div>
+  <p class="url" id="url"></p>
+  <p class="note">くばるAI 美瑛版 ／ 混み具合は予測で、施設の予約ではありません。畑や私有地には入らないでください。</p>
+  <button class="print" onclick="print()">印刷する</button>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const o=location.origin;document.getElementById('url').textContent=o+'/';
+try{new QRCode(document.getElementById('q1'),{text:o+'/',width:220,height:220});new QRCode(document.getElementById('q2'),{text:o+'/install',width:220,height:220})}catch(e){}
+</script>
+</body></html>

@@ -376,6 +376,12 @@ async def go_page(request: Request):
     return HTMLResponse((ROOT / "go.html").read_text(encoding="utf-8"))
 
 
+@mcp.custom_route("/qr", methods=["GET"])
+async def qr_page(request: Request):
+    """印刷用のQRポスター（駐車場・案内所・発表スライドに貼る）"""
+    return HTMLResponse((ROOT / "qr.html").read_text(encoding="utf-8"))
+
+
 @mcp.custom_route("/trip", methods=["GET"])
 async def trip_page(request: Request):
     forecast.track(request, "旅行者ページ")
