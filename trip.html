@@ -103,9 +103,10 @@ $('go').onclick=async()=>{
 
 function stopsHtml(stops){return stops.map(s=>`<div class="stop"><div class="time">${s.arrive}</div><div>${s.name}<span class="badge" style="background:${crowdColor(s.crowd)}">${s.crowd}</span>${s.tips.map(t=>`<div class="tip">${t}</div>`).join('')}</div></div>`).join('')}
 function render(){
-  if(!offer.plans.length){$('out').innerHTML=`<div class="card"><p>${offer.message||'条件に合う回り方が見つかりませんでした。'}</p></div>`;return}
+  if(!offer.plans.length){$('out').innerHTML=(offer.no_car_access||[]).map(x=>`<div class="card"><b>${x.name}は車では行けません（${x.reason}）</b><p class="tip">${x.how_to_visit}</p></div>`).join('')+`<div class="card"><p>${offer.message||'条件に合う回り方が見つかりませんでした。'}</p></div>`;return}
   const u=offer.usual_route;
-  $('out').innerHTML=`<p class="hint" style="margin:0 0 8px">${offer.slot_class}</p>`+offer.plans.map(p=>`
+  const nc=(offer.no_car_access||[]).map(x=>`<div class="card"><b>${x.name}は車では行けません（${x.reason}）</b><p class="tip" style="font-size:13.5px">${x.how_to_visit}</p>${x.restrictions_today.map(r=>`<p class="tip">この日の規制: ${r}</p>`).join('')}</div>`).join('');
+  $('out').innerHTML=nc+`<p class="hint" style="margin:0 0 8px">${offer.slot_class}</p>`+offer.plans.map(p=>`
    <div class="card plan">
     <h3>案${p.no}　${p.label}</h3><p class="why">${p.why}</p>
     ${stopsHtml(p.stops)}
@@ -137,9 +138,15 @@ async function doConfirm(){
   $('out').innerHTML=`<div class="card plan done">
     <h3>予定が決まりました</h3><p class="why">予定番号 ${hold.hold_id}。このページを開いたままにしておくと、当日の組み直しができます。</p>
     ${stopsHtml(hold.plan.stops)}
+    <label class="t">着いたら押してください（実際に行った数を数えるため）</label>
+    <div class="chips">${hold.plan.stops.map(s=>`<span class="chip" onclick="doVisit('${s.spot}',this)">${s.name}に着いた</span>`).join('')}</div>
     <label class="t">当日、遅れたら</label>
     <div class="two"><button class="ghost" onclick="doReplan(30)">30分遅れた</button><button class="ghost" onclick="doReplan(60)">1時間遅れた</button></div>
    </div>`;
+}
+async function doVisit(spot,el){
+  const r=await (await fetch('/api/visit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({hold_id:hold.hold_id,spot})})).json();
+  if(r.ok){el.classList.add('on');el.textContent='✓ '+el.textContent.replace('に着いた','')+' 記録しました'}
 }
 async function doReplan(min){
   const r=await (await fetch('/api/replan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({hold_id:hold.hold_id,delay_minutes:min})})).json();

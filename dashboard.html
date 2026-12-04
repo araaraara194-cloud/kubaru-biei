@@ -67,7 +67,8 @@ code{background:#f0efe9;padding:2px 6px;border-radius:6px;font-size:12.5px;word-
         <b style="color:var(--ink)">旅行者は登録なしで使えます</b><br>
         ブラウザで: <a id="tripurl" href="/trip"></a><br>
         AIに貼るだけ: <code id="purl"></code><br>
-        コネクタ登録（MCP）: <code id="mcpurl"></code>
+        公開の混雑予報（AI向け）: <a href="/hokkaido/biei/">/hokkaido/biei/</a><br>
+        AIアプリとの連携（開発者向け・MCP）: <code id="mcpurl"></code>
       </div>
     </div>
   </section>
@@ -75,8 +76,10 @@ code{background:#f0efe9;padding:2px 6px;border-radius:6px;font-size:12.5px;word-
   <div class="grid main">
     <section class="card">
       <h2>駐車場の混み具合（予測）</h2>
-      <p class="hint">数字は駐車台数に対する割合。青い枠は、くばるで配った車が入っているコマ。上限は台数の80%。</p>
+      <p class="hint">* は駐車台数が未確認（仮の値）の場所。数字は駐車台数に対する予測利用率（到着から出発まで、滞在中のコマすべてに台数を数えています）。青い枠は、くばるで仮押さえ・確定された車が入っているコマ。上限は台数の80%。</p>
       <div class="heat" id="heat"></div>
+      <div id="nopark" class="foot" style="margin-top:8px"></div>
+      <div id="dq" class="foot" style="margin-top:8px"></div>
       <div class="legend">
         <span><i style="background:#e8f3ec"></i>〜50%</span><span><i style="background:#f6efc9"></i>50〜75%</span>
         <span><i style="background:#f6d9a8"></i>75〜90%</span><span><i style="background:#f2b8a8"></i>90〜100%</span>
@@ -87,6 +90,12 @@ code{background:#f0efe9;padding:2px 6px;border-radius:6px;font-size:12.5px;word-
       <h2>届いた予定</h2>
       <p class="hint">優先枠 = 絶対に行きたい場所があり、時間を動かせない人</p>
       <div class="list" id="bookings"></div>
+      <h2 style="margin-top:14px">推薦 → 選択 → 確定 → 実際に訪問</h2>
+      <p class="hint">推薦した数は需要ではありません。需要の計算に使うのは仮押さえ・確定の台数だけです。</p>
+      <div class="list" id="funnel" style="max-height:220px"></div>
+      <h2 style="margin-top:14px">AIからのアクセス</h2>
+      <p class="hint">取得された回数。旅行者が見た・訪れたことは意味しません。</p>
+      <div class="list" id="access" style="max-height:140px"></div>
       <h2 style="margin-top:14px">窓口の動き</h2>
       <div class="list" id="events" style="max-height:200px"></div>
     </section>
@@ -102,6 +111,11 @@ code{background:#f0efe9;padding:2px 6px;border-radius:6px;font-size:12.5px;word-
     </div>
     <div id="simout"></div>
   </section>
+  <section class="card">
+    <h2>検証結果（乱数を変えて10回ずつ）</h2>
+    <p class="hint" id="resmeta"></p>
+    <div class="heat" id="res"></div>
+  </section>
   <p class="foot">台数・ふだんの混み具合・移動時間はすべてデモ用の仮の値です。シミュレーションは仮データによる試算で、現実の混雑緩和を実証したものではありません。</p>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -115,6 +129,7 @@ try{new QRCode($('qr'),{text:location.origin+'/trip',width:96,height:96})}catch(
 const d0=new Date();const days=[0,1,2,3].map(k=>{const d=new Date(d0.getTime()+k*864e5);return d.toLocaleDateString('sv-SE',{timeZone:'Asia/Tokyo'})});
 $('day').innerHTML=days.map((d,i)=>`<option value="${d}">${['今日','明日','明後日','3日後'][i]}（${d.slice(5)}）</option>`).join('');
 const day=()=>$('day').value;
+const TOKEN=new URLSearchParams(location.search).get('token')||'';
 
 function heat(slots,rows,cell){
   const head='<thead><tr><th></th>'+slots.map((s,i)=>`<th>${s.endsWith(':00')?s.slice(0,2):''}</th>`).join('')+'</tr></thead>';
@@ -126,42 +141,76 @@ async function refresh(){
     const r=await fetch('/api/state?day='+day());const s=await r.json();
     $('now').textContent='現在 '+s.now;
     const c=s.congestion;
-    $('heat').innerHTML=heat(c.slots,c.rows,x=>`<td class="${x.kubaru>0?'k':''}" style="background:${color(x.util)}" title="${x.slot} ${x.cars}台 / くばる${x.kubaru}台">${Math.round(x.util*100)}</td>`);
+    $('nopark').innerHTML=(c.closed_today||[]).map(x=>`<b style="color:var(--ink)">${x.name}</b>: この日は閉鎖のため表に入れていません（${x.reason}）`).concat((c.no_parking||[]).map(x=>`<b style="color:var(--ink)">${x.name}</b>: 駐車場なしのため表に入れていません（車の目的地にしない）。${x.restrictions.length?'この日の規制: '+x.restrictions.join(' / '):''}`)).join('<br>');
+    const dq=s.data_quality;
+    if(dq){$('dq').innerHTML=`<b style="color:var(--ink)">データ整備率</b>　駐車場の有無の確認: ${dq.parking_exists.confirmed} / ${dq.parking_exists.total} か所　／　駐車台数の確認（駐車場がある${dq.capacity.total}か所）: 公式・施設で確認 ${dq.capacity.official_or_operator}、公式を引用した二次情報 ${dq.capacity.secondary}（`+Object.entries(dq.capacity.by_trust).map(([k,v])=>({official:'公式',secondary:'二次情報',relayed:'報告で受領・未照合',conflict:'食い違い',estimated:'仮の値',operator:'施設に確認'}[k]||k)+' '+v).join('・')+`）。滞在時間と混む時間の形は全か所が仮の値。`}
+    $('heat').innerHTML=heat(c.slots,c.rows.map(r=>({...r,name:r.name+(r.cap_verified?'':'*')})),x=>`<td class="${x.kubaru>0?'k':''}" style="background:${color(x.util)}" title="${x.slot} ${x.cars}台 / くばる${x.kubaru}台">${Math.round(x.util*100)}</td>`);
     $('bookings').innerHTML=s.bookings.length?s.bookings.map(b=>`<div class="item"><span class="tag ${b.priority?'p':''}">${b.priority?'優先枠':'通常枠'}</span><span class="tag ${b.status==='confirmed'?'c':''}">${{held:'仮押さえ',confirmed:'確定',cancelled:'取消',expired:'期限切れ'}[b.status]||b.status}</span> ${b.id}<br>${b.route}</div>`).join(''):'<p class="foot">まだありません。AIから頼むか、上のボタンを押してください。</p>';
+    $('funnel').innerHTML='<table style="width:100%;font-size:12.5px"><tr style="color:var(--sub)"><td></td><td>推薦</td><td>選択</td><td>確定</td><td>訪問</td></tr>'+(s.funnel||[]).filter(f=>f.recommended||f.selected).map(f=>`<tr><td>${f.name}</td><td>${f.recommended}</td><td>${f.selected}</td><td>${f.confirmed}</td><td>${f.visited}</td></tr>`).join('')+'</table>';
+    if(s.admin_required&&!TOKEN){$('flow').style.display='none';$('reset').style.display='none'}
+    $('access').innerHTML=(s.access||[]).map(a=>`<div class="item">${a.who}・${a.kind}　${a.count}回</div>`).join('')||'<p class="foot">まだありません</p>';
     $('events').innerHTML=s.events.map(e=>`<div class="item"><span class="foot">${e.t}</span> ${e.text}</div>`).join('')||'<p class="foot">—</p>';
   }catch(e){$('now').textContent='接続中…'}
 }
 $('day').onchange=refresh;
-$('flow').onclick=async()=>{$('flow').disabled=true;await fetch('/api/demo_agents?n=10&day='+day(),{method:'POST'});$('flow').disabled=false;refresh()};
-$('reset').onclick=async()=>{if(!confirm('予定をすべて消しますか？'))return;await fetch('/api/reset',{method:'POST'});refresh()};
+$('flow').onclick=async()=>{$('flow').disabled=true;await fetch('/api/demo_agents?n=10&day='+day()+'&token='+encodeURIComponent(TOKEN),{method:'POST'});$('flow').disabled=false;refresh()};
+$('reset').onclick=async()=>{if(!confirm('予定をすべて消しますか？'))return;await fetch('/api/reset?token='+encodeURIComponent(TOKEN),{method:'POST'});refresh()};
 
 function fmtPct(v){return Math.round(v*100)+'%'}
-function metric(label,a,b,f,lowerBetter=true){
+let RANGE={};
+function metric(label,a,b,f,lowerBetter=true,key=''){
   const better=lowerBetter?b<a:b>a, same=a===b;
-  return `<div class="metric"><b>${label}</b><div class="v">${f(a)} <span>→</span> <span class="${same?'':better?'better':'worse'}" style="font-size:18px;font-weight:700">${f(b)}</span></div></div>`;
+  const rg=key&&RANGE.A?`<div class="foot">範囲 A ${f(RANGE.A[key][0])}〜${f(RANGE.A[key][1])} / B ${f(RANGE.B[key][0])}〜${f(RANGE.B[key][1])}</div>`:'';
+  return `<div class="metric"><b>${label}</b><div class="v">${f(a)} <span>→</span> <span class="${same?'':better?'better':'worse'}" style="font-size:18px;font-weight:700">${f(b)}</span></div>${rg}</div>`;
 }
 $('simbtn').onclick=async()=>{
-  $('simbtn').disabled=true;$('simstatus').textContent='計算中…（10秒ほど）';
+  $('simbtn').disabled=true;$('simstatus').textContent='計算中…（乱数のたねを変えて3回まわすので、30秒〜1分ほど）';
   const r=await (await fetch(`/api/simulate?n=${$('simn').value}&day=${day()}`)).json();
   $('simbtn').disabled=false;$('simstatus').textContent=`提案を受け入れた人 ${fmtPct(r.accepted_rate)}`;
-  const A=r.A,B=r.B;
+  const A=r.A,B=r.B;RANGE={A:A.range,B:B.range};
+  $('simstatus').textContent=`3回の平均（数字の下は範囲）／ 提案を受け入れた人 ${fmtPct(r.accepted_rate)}`;
   const rows=m=>Object.keys(m.util).map(k=>({name:k,cells:m.util[k]}));
   const cell=u=>`<td style="background:${color(u)}">${Math.round(u*100)}</td>`;
   $('simout').innerHTML=`
    <div class="metrics">
-    ${metric('一番混んだ駐車場',A.peak_util,B.peak_util,fmtPct)}
-    ${metric('満車をこえた時間（延べ）',A.over_hours,B.over_hours,v=>v+'時間')}
-    ${metric('入りきらなかった車（延べ）',A.over_cars,B.over_cars,v=>v+'台')}
-    ${metric('空いた状態で着けた割合',A.comfy_rate,B.comfy_rate,fmtPct,false)}
+    ${metric('一番混んだ駐車場',A.peak_util,B.peak_util,fmtPct,true,'peak_util')}
+    ${metric('満車をこえた時間（延べ）',A.over_hours,B.over_hours,v=>(+v).toFixed(1)+'時間',true,'over_hours')}
+    ${metric('超過の延べ台数（30分コマの累計）',A.over_cars,B.over_cars,v=>Math.round(v)+'台',true,'over_cars')}
+    ${metric('満車に当たった組（実数）',A.hit_full_groups,B.hit_full_groups,v=>Math.round(v)+'組',true,'hit_full_groups')}
+    ${metric('空いた状態で着けた割合',A.comfy_rate,B.comfy_rate,fmtPct,false,'comfy_rate')}
     ${metric('絶対に行きたい場所に行けた',A.must_rate,B.must_rate,fmtPct,false)}
-    ${metric('1組あたりの運転時間',A.avg_drive_min,B.avg_drive_min,v=>v+'分')}
+    ${metric('1組あたりの運転時間',A.avg_drive_min,B.avg_drive_min,v=>Math.round(v)+'分',true,'avg_drive_min')}
+    ${metric('誘導先で新しく満車をこえたコマ',0,B.new_over_cells,v=>(+v).toFixed(1),true)}
    </div>
    <div class="grid two">
     <div><div class="sc">A. いつもの回り方</div><div class="heat">${heat(r.slots,rows(A),cell)}</div></div>
     <div><div class="sc">B. くばるAI導入後</div><div class="heat">${heat(r.slots,rows(B),cell)}</div></div>
    </div>
-   <p class="foot">1組あたりの訪問数: A ${A.avg_spots}か所 → B ${B.avg_spots}か所（上限をこえる場所は、必須でなければ予定に入れないため）</p>`;
+   <p class="foot">${B.new_over_spots&&B.new_over_spots.length?'新しく混雑が移った場所: '+B.new_over_spots.join('・')+'。':''}受け入れなかった人がどこへ行ったかは、くばるは知らない前提で計算しています（いつもの回り方のまま動き、その分は上限の余裕で吸収）。</p>
+   <p class="foot">ヒートマップは1回目の結果。1組あたりの訪問数: A ${(+A.avg_spots).toFixed(1)}か所 → B ${(+B.avg_spots).toFixed(1)}か所（上限をこえる場所は、必須でなければ予定に入れないため）</p>`;
 };
+fetch('/api/results').then(r=>r.json()).then(d=>{
+  if(!d.main){$('res').innerHTML='<p class="foot">'+d.note+'</p>';return}
+  const pct=v=>Math.round(v*100)+'%', grp=v=>Math.round(v)+'組', car=v=>Math.round(v)+'台', min=v=>Math.round(v)+'分';
+  $('resmeta').textContent=`${d.n}組・各条件${d.seeds}回・基本条件は利用率${pct(d.main_condition.adoption)}、受諾率は時間の柔軟性ごと、予測のはずれ±${pct(d.main_condition.noise)}。計算日時 ${d.generated_at}。満車＝利用率100%以上、満車に当たった組＝滞在中に一度でも満車だった組。`;
+  const L=[['hit_full_groups','満車に当たった組',grp],['over_cars','超過の延べ台数',car],['comfy_rate','空いて着けた割合',pct],['avg_drive_min','運転時間',min],['must_rate','必須の場所に行けた',pct],['new_over_cells','新しい満車コマ',v=>(+v).toFixed(1)]];
+  let h='';
+  for(const lab of Object.keys(d.main)){
+    const m=d.main[lab];
+    h+=`<div class="sc" style="margin-top:12px">${lab}・基本条件（くばるを使った人 平均${m.users_mean}組、受け入れた人 平均${m.accepted_mean}組）</div><table style="font-size:12.5px"><tr><th>指標</th><th>A 平均（標準偏差）</th><th>A 最小〜最大</th><th>B 平均（標準偏差）</th><th>B 最小〜最大</th></tr>`+
+     L.map(([k,n,f])=>{const sd=v=>(f===pct?pct(v):(+v).toFixed(1));return `<tr><td>${n}</td><td>${f(m.A[k].mean)}（${sd(m.A[k].sd)}）</td><td>${f(m.A[k].min)}〜${f(m.A[k].max)}</td><td><b>${f(m.B[k].mean)}</b>（${sd(m.B[k].sd)}）</td><td>${f(m.B[k].min)}〜${f(m.B[k].max)}</td></tr>`}).join('')+'</table>';
+    const g=d.grid[lab], ads=[...new Set(g.map(x=>x.adoption))], acs=[...new Set(g.map(x=>x.accept))];
+    h+=`<div class="foot" style="margin-top:8px">利用率 × 受諾率（満車に当たった組 B平均。Aは${grp(g[0].A.hit_full_groups.mean)}前後）</div><table style="font-size:12.5px"><tr><th>利用率＼受諾率</th>${acs.map(a=>`<th>${pct(a)}</th>`).join('')}</tr>`+
+     ads.map(ad=>`<tr><td>${pct(ad)}</td>${acs.map(a=>{const x=g.find(y=>y.adoption===ad&&y.accept===a);return `<td>${grp(x.B.hit_full_groups.mean)}<span class="foot">（${grp(x.B.hit_full_groups.min)}〜${grp(x.B.hit_full_groups.max)}）</span></td>`}).join('')}</tr>`).join('')+'</table>';
+    h+=`<div class="foot" style="margin-top:8px">予測のはずれだけを変えた場合（基本条件）</div><table style="font-size:12.5px"><tr><th>はずれ</th><th>満車に当たった組 A→B</th><th>超過の延べ台数 A→B</th><th>新しい満車コマ</th></tr>`+
+     d.noise[lab].map(x=>`<tr><td>±${pct(x.noise)}</td><td>${grp(x.A.hit_full_groups.mean)} → <b>${grp(x.B.hit_full_groups.mean)}</b></td><td>${car(x.A.over_cars.mean)} → ${car(x.B.over_cars.mean)}</td><td>${(+x.B.new_over_cells.mean).toFixed(1)}</td></tr>`).join('')+'</table>';
+    h+=`<div class="foot" style="margin-top:8px">受諾率だけを変えた場合（利用率${pct(d.main_condition.adoption)}）</div><table style="font-size:12.5px"><tr><th>受諾率</th><th>満車に当たった組 A→B</th><th>運転時間 A→B</th><th>二次混雑が出た回数</th></tr>`+
+     d.sensitivity[lab].map(x=>`<tr><td>${pct(x.accept)}</td><td>${grp(x.A.hit_full_groups.mean)} → <b>${grp(x.B.hit_full_groups.mean)}</b></td><td>${min(x.A.avg_drive_min.mean)} → ${min(x.B.avg_drive_min.mean)}</td><td>${x.secondary_runs}/${x.runs}</td></tr>`).join('')+'</table>';
+    const sc=d.secondary[lab];
+    h+=`<p class="foot">二次混雑: 全${sc.runs_total}回のうち${sc.runs_with_secondary}回で発生 ${Object.entries(sc.cells_by_spot).map(([k,v])=>k+' '+v+'コマ').join('・')||''}</p>`;
+  }
+  $('res').innerHTML=h;
+});
 refresh();setInterval(refresh,3000);
 </script>
 </body>

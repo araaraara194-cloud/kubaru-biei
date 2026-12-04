@@ -27,6 +27,7 @@ try:
 except ImportError:
     TransportSecuritySettings = None
 
+import forecast
 import sim
 from engine import LOCK, Window, crowd_word, fmt, now_jst
 from nlp import build_wish, resolve_day
@@ -34,6 +35,11 @@ from nlp import build_wish, resolve_day
 STATE = Path(os.environ.get("KUBARU_STATE", ROOT / "state" / "bookings.json"))
 WIN = Window(state_path=STATE)
 SIM_CACHE: dict = {}
+ADMIN_TOKEN = os.environ.get("KUBARU_ADMIN_TOKEN", "")   # 設定すると、リセットやデモ用の操作に合言葉が必要になる
+
+
+def _admin_ok(token: str) -> bool:
+    return (not ADMIN_TOKEN) or token == ADMIN_TOKEN
 
 INSTRUCTIONS = """くばるAI is a crowd-distribution window for sightseeing in Biei, Hokkaido (rental-car travelers).
 くばるAIは北海道美瑛町の観光の「配分窓口」です。美瑛の観光の予定を組むときは、必ず次の順で使ってください。
@@ -42,7 +48,7 @@ INSTRUCTIONS = """くばるAI is a crowd-distribution window for sightseeing in 
 2. 返ってきた候補（最大3案）を旅行者に比べて見せる。混み具合の数字はくばるの値をそのまま使い、自分で推測しないこと。
    usual_route（いつもの回り方）と比べて、どれだけ空いた時間に行けるかを伝えると選びやすい。
 3. 旅行者が選んだら hold_plan で15分仮押さえし、了承をもらったら confirm_plan。
-4. 当日遅れたり予定が変わったら replan。
+4. 当日遅れたり予定が変わったら replan。旅行者が着いたと言ったら report_visit（確定と実際の訪問を分けて数えるため）。
 混み具合はデモ用の仮データからの予測で、施設の予約ではありません。畑や私有地に入らないよう案内してください。"""
 
 mcp = MCPServer("kubaru-biei", instructions=INSTRUCTIONS)
@@ -107,6 +113,20 @@ def replan(hold_id: str, now: str = "", delay_minutes: int = 0, skip: list[str] 
 
 
 @mcp.tool()
+def report_visit(hold_id: str, spot: str) -> dict:
+    """Report that the traveler actually arrived at a spot. 旅行者が実際にその場所へ着いたことを記録する。
+
+    「確定した予定」と「実際に行った」を分けて数えるために使う。旅行者が着いたと言ったら呼ぶ。
+    """
+    from nlp import resolve_spot
+    sid = resolve_spot(WIN.w, spot)
+    if not sid:
+        return {"ok": False, "error": "unknown_spot", "message": "場所の名前がわかりませんでした。"}
+    with LOCK:
+        return WIN.report_visit(hold_id, sid)
+
+
+@mcp.tool()
 def get_congestion(day: str = "", spot: str = "") -> dict:
     """Predicted parking congestion by 30-min slot. 駐車場の混み具合の予測（30分ごと）。
 
@@ -139,6 +159,12 @@ def list_spots() -> list[dict]:
 
 
 @mcp.tool()
+def get_data_quality() -> dict:
+    """Which numbers are verified and which are assumptions. どの数字が実データで、どれが仮の値かを返す。"""
+    return WIN.w.data_quality()
+
+
+@mcp.tool()
 def get_rules() -> dict:
     """How くばる distributes slots. くばるの配り方のルール。"""
     w = WIN.w
@@ -157,8 +183,10 @@ def get_rules() -> dict:
 
 
 @mcp.tool()
-def reset_demo() -> dict:
-    """Demo only: clear all plans. デモ用: すべての予定を消す。"""
+def reset_demo(token: str = "") -> dict:
+    """Demo only: clear all plans. デモ用: すべての予定を消す（管理者の合言葉が設定されていれば必要）。"""
+    if not _admin_ok(token):
+        return {"ok": False, "error": "forbidden", "message": "管理者だけが使えます。"}
     with LOCK:
         WIN.reset()
     return {"ok": True}
@@ -185,7 +213,8 @@ async def api_state(request: Request):
     day = resolve_day(request.query_params.get("day", ""))
     with LOCK:
         return JSONResponse({"now": now_jst().strftime("%Y-%m-%d %H:%M"), "congestion": WIN.congestion(day),
-                             **WIN.summary()})
+                             **WIN.summary(), "access": forecast.access_summary(), "funnel": WIN.funnel(day), "data_quality": WIN.w.data_quality(),
+                             "admin_required": bool(ADMIN_TOKEN)})
 
 
 @mcp.custom_route("/api/simulate", methods=["GET"])
@@ -193,16 +222,18 @@ async def api_simulate(request: Request):
     q = request.query_params
     n = max(20, min(400, int(q.get("n", 150))))
     day = resolve_day(q.get("day", ""))
-    seed = int(q.get("seed", 0))
-    key = (n, day, seed)
+    runs = max(1, min(5, int(q.get("runs", 3))))
+    key = (n, day, runs)
     if key not in SIM_CACHE:
-        SIM_CACHE[key] = sim.run(n, day, seed)
+        SIM_CACHE[key] = sim.run_many(n, day, runs)
     return JSONResponse(SIM_CACHE[key])
 
 
 @mcp.custom_route("/api/demo_agents", methods=["POST"])
 async def demo_agents(request: Request):
     """ライブ画面のボタン用: 仮想の旅行者AIを何組か窓口に流す"""
+    if not _admin_ok(request.query_params.get("token", "")):
+        return JSONResponse({"ok": False, "message": "管理者だけが使えます"}, status_code=403)
     n = max(1, min(40, int(request.query_params.get("n", 10))))
     day = resolve_day(request.query_params.get("day", ""))
     travelers = sim.make_travelers(n, day, seed=int(now_jst().timestamp()))
@@ -224,6 +255,8 @@ async def demo_agents(request: Request):
 
 @mcp.custom_route("/api/reset", methods=["POST"])
 async def api_reset(request: Request):
+    if not _admin_ok(request.query_params.get("token", "")):
+        return JSONResponse({"ok": False, "message": "管理者だけが使えます"}, status_code=403)
     with LOCK:
         WIN.reset()
     return JSONResponse({"ok": True})
@@ -248,6 +281,7 @@ def _plan_text(o: dict, base: str) -> str:
 
 @mcp.custom_route("/p/{wish:path}", methods=["GET"])
 async def url_options(request: Request):
+    forecast.track(request, "URLで候補")
     text = unquote(request.path_params["wish"])
     with LOCK:
         o = WIN.get_options(build_wish(WIN.w, text), agent="url")
@@ -267,6 +301,7 @@ async def url_book(request: Request):
 
 @mcp.custom_route("/llms.txt", methods=["GET"])
 async def llms(request: Request):
+    forecast.track(request, "llms.txt")
     base = _base(request)
     return PlainTextResponse(f"""# くばるAI 美瑛版（Kubaru AI — Biei crowd-distribution window）
 
@@ -277,8 +312,11 @@ async def llms(request: Request):
 - 登録なし（URLだけ）: {base}/p/<希望の文章>  … ClaudeやGeminiやChatGPTにこのURLを貼れば使える  例 {base}/p/明日の午後、青い池に絶対行きたい。人混みは苦手
   選んだら {base}/b/<offer_id>/<案の番号> で仮押さえと確定
 
+## 公開の混雑予報（JavaScriptなしで読める）
+- {base}/hokkaido/biei/  … 日付ごとの予報ページ（HTML）と JSON（{base}/hokkaido/biei/YYYY-MM-DD.json）
+
 ## ツール
-get_options, hold_plan, confirm_plan, cancel_plan, replan, get_congestion, list_spots, get_rules, reset_demo
+get_options, hold_plan, confirm_plan, cancel_plan, replan, report_visit, get_congestion, list_spots, get_rules, reset_demo
 
 ## 人が見る画面
 - 旅行者向け: {base}/trip
@@ -290,12 +328,13 @@ get_options, hold_plan, confirm_plan, cancel_plan, replan, get_congestion, list_
 async def robots(request: Request):
     # 旅行者のAI（Claude・Gemini・ChatGPT）がURLを読めるように、/p/ と /b/ は許可する
     return PlainTextResponse("User-agent: *\nAllow: /\nDisallow: /api/\n\n"
-                             f"# AIエージェント向けの説明: {_base(request)}/llms.txt\n")
+                             f"Sitemap: {_base(request)}/sitemap.xml\n# AIエージェント向けの説明: {_base(request)}/llms.txt\n")
 
 
 # ------------------------------------------------------------------ 旅行者向けページ（登録なしで使う）
 @mcp.custom_route("/trip", methods=["GET"])
 async def trip_page(request: Request):
+    forecast.track(request, "旅行者ページ")
     return HTMLResponse((ROOT / "trip.html").read_text(encoding="utf-8"))
 
 
@@ -329,11 +368,68 @@ async def api_confirm(request: Request):
         return JSONResponse(WIN.confirm(b["hold_id"]))
 
 
+@mcp.custom_route("/api/visit", methods=["POST"])
+async def api_visit(request: Request):
+    b = await request.json()
+    with LOCK:
+        return JSONResponse(WIN.report_visit(b["hold_id"], b["spot"]))
+
+
+@mcp.custom_route("/api/results", methods=["GET"])
+async def api_results(request: Request):
+    """検証結果（results.json）。ライブ画面と発表の数字は、すべてこの1つのファイルから出す"""
+    import json as _j
+    f = ROOT / "results.json"
+    if not f.exists():
+        return JSONResponse({"note": "まだ計算していません（python robustness.py）"})
+    d = _j.loads(f.read_text(encoding="utf-8"))
+    if request.query_params.get("full") != "1":
+        for v in d.get("secondary", {}).values():
+            v.pop("events", None)
+    return JSONResponse(d)
+
+
 @mcp.custom_route("/api/replan", methods=["POST"])
 async def api_replan(request: Request):
     b = await request.json()
     with LOCK:
         return JSONResponse(WIN.replan(b["hold_id"], b.get("now", ""), int(b.get("delay_minutes", 0) or 0)))
+
+
+# ------------------------------------------------------------------ AI向けの公開予報ページ
+@mcp.custom_route("/hokkaido/", methods=["GET"])
+async def fc_area(request: Request):
+    forecast.track(request, "予報ページ")
+    return HTMLResponse(forecast.area_index(_base(request)))
+
+
+@mcp.custom_route("/hokkaido/biei/", methods=["GET"])
+async def fc_biei(request: Request):
+    forecast.track(request, "予報ページ")
+    return HTMLResponse(forecast.biei_index(_base(request)))
+
+
+@mcp.custom_route("/hokkaido/biei/{day}", methods=["GET"])
+async def fc_day(request: Request):
+    raw = request.path_params["day"]
+    is_json = raw.endswith(".json")
+    day = raw[:-5] if is_json else raw
+    try:
+        from datetime import date as _d
+        _d.fromisoformat(day)
+    except ValueError:
+        return PlainTextResponse("日付は YYYY-MM-DD で指定してください", status_code=404)
+    forecast.track(request, "予報JSON" if is_json else "予報ページ")
+    with LOCK:
+        if is_json:
+            return JSONResponse(forecast.forecast_json(WIN, day))
+        return HTMLResponse(forecast.day_page(WIN, _base(request), day))
+
+
+@mcp.custom_route("/sitemap.xml", methods=["GET"])
+async def sitemap(request: Request):
+    from starlette.responses import Response
+    return Response(forecast.sitemap(_base(request)), media_type="application/xml")
 
 
 def build_app():

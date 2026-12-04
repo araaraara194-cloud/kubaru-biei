@@ -3,7 +3,7 @@
 **Kubaru AI is an MCP server that plans sightseeing in Biei, Hokkaido (Japan) so that rental-car travelers avoid crowded parking lots.** Instead of showing a crowd map (which makes everyone rush to the same "empty" spot), it *distributes* parking slots: each lot × 30-minute slot has a cap, and peak-time capacity is reserved for travelers who must visit a spot and cannot change their time.
 
 - MCP endpoint (Streamable HTTP): `https://<your-app>.onrender.com/mcp` — works with Claude custom connectors and Gemini Connected Apps
-- Tools: `get_options`, `hold_plan`, `confirm_plan`, `cancel_plan`, `replan`, `get_congestion`, `list_spots`, `get_rules`, `reset_demo`
+- Tools: `get_options`, `hold_plan`, `confirm_plan`, `cancel_plan`, `replan`, `report_visit`, `get_congestion`, `list_spots`, `get_rules`, `reset_demo`
 - No API key needed. All crowd numbers come from the engine, not from the LLM.
 
 美瑛を回るレンタカー旅行者のための「配分窓口」です。混雑を見せるのではなく、観光客の流れを配ります。旅行者はアプリを入れず、ふだん使っているAI（スマホのClaude・Gemini）に話しかけるだけで使えます。
@@ -33,6 +33,16 @@
 - **ブラウザで**: `https://<your-app>.onrender.com/trip` を開くだけ（QRコードはライブ画面に表示）
 - **AIに貼るだけ**: Claude・Gemini・ChatGPT に `https://<your-app>.onrender.com/p/明日の午後、青い池に絶対行きたい。人混みは苦手` を貼って「この中から選んで」と頼む。選んだ案の「押さえる」URLを開けば確定
 
+## 公開の混雑予報（AIに見つけてもらう）
+
+JavaScriptなしで読める日付別の予報ページとJSONを出しています。検索やAIのクローラーが読めるよう、`sitemap.xml` と `robots.txt` も用意しています。
+
+- `/hokkaido/biei/` … 美瑛の入口（日付へのリンク）
+- `/hokkaido/biei/YYYY-MM-DD` … その日の駐車場の混雑予報、空いている時間帯、回り方の例
+- `/hokkaido/biei/YYYY-MM-DD.json` … 同じ内容の機械可読データ（source・data_type・confidence・model_version つき）
+
+アクセスしてきたAIの種類（ChatGPT・Claude・Gemini など）はライブ画面に回数で出ます。取得されたことは、旅行者が見た・訪れたことを意味しません。
+
 ## AIからつなぐ（コネクタ登録）
 
 **Claude**（スマホ・ブラウザ共通）: 設定 → コネクタ → カスタムコネクタを追加 → URL に `https://<your-app>.onrender.com/mcp`
@@ -40,6 +50,31 @@
 **Gemini**: gemini.google.com の設定 → Connected Apps → カスタムアプリを追加 → 同じURL（2026年12月時点では英語のみ対応・「アクティビティを保持」が必要）
 
 **URLだけ**: `https://<your-app>.onrender.com/p/明日の午後、青い池に絶対行きたい`
+
+## 検証のしかた（批判への対応）
+
+- **滞在中の占有**: 車は到着から出発まで、滞在中の30分コマすべてに1台として数える（`slots_covering`）
+- **推薦・選択・確定・実訪問を分ける**: 推薦した数は需要に入れない。需要に入れるのは仮押さえ・確定だけ。旅行者が着いたら `report_visit` で実訪問を記録
+- **従わなかった人**: シミュレーションでは、提案を受け入れなかった人はいつもの回り方のまま動き、くばるはその人の行き先を知らない前提で計算する。くばるの予測には、別の日（別の旅行者集団）の観測から作った「くばるを使わない人の分」を入れる（当日の答えは使わない）
+- **データの信頼度**: 各スポットの台数に `cap_trust`（official / secondary / relayed / conflict / estimated / operator）を持たせ、ライブ画面に「データ整備率」を出す。AI向けには `get_data_quality` ツール
+- **駐車場なし・閉鎖・車両規制**: 駐車場がない場所（クリスマスツリーの木）は車の目的地にしない。冬季閉鎖（新栄の丘の駐車場）は表と候補から外す。季節・時間の車両規制は日付で判定する
+- **二次混雑**: 「誘導先で新しく満車をこえたコマ」を指標として出す
+- **検証は1回の実行で全部**: `python robustness.py` で、基本条件・予測のはずれ・利用率×受諾率・受諾率だけ・二次混雑を、同じ乱数のたね（10通り）で計算して `results.json` に出す。ライブ画面と発表の数字はすべてこのファイルから出す
+- **利用率と受諾率は別の変数**: 利用率＝くばるを使う人の割合（使わない人はいつもの回り方）、受諾率＝使った人のうち提案を受け入れる割合
+- **満車に当たった組**: 滞在中のどれかの30分コマが利用率100%以上だった組（到着時だけでは判定しない）
+- **車両規制・駐車場の利用時間**: その時刻に規制中・駐車場の時間外なら、その時刻には予定に入れない
+- **小さい駐車場**: 割合の余裕（20%）に加えて、最低6台は空けておく（`biei.json` の `min_spare_cars`）
+- **駐車場ごとの余裕**: `biei.json` の各スポットに `"margin": 0.1` のように書くと、その駐車場だけ安全の余裕を変えられる
+
+## 実データに差し替える
+
+1. `spots_data.csv` に、調べた駐車場の有無・駐車台数・混む時間（例 `10-13`）・滞在時間・冬季閉鎖・駐車場の利用時間（例 `5-10月 7:00-19:00 / 11-4月 8:00-21:30`）・車両規制（例 `2026/11/28〜2027/3/14 9:00〜16:00 …が歩行者専用`）・車以外の行き方と、それぞれの出典を書く（空欄は仮の値のまま。台数は出典があるときだけ確認済み扱い）
+2. `python import_spots.py spots_data.csv` を実行すると `biei.json` が更新される（元は `biei.backup.json` に保存）。出典は各スポットの `sources` に残るので、どれが実データかわかる
+3. `python robustness.py` で結果を出し直す（15分ほど。`results.json` が更新される）
+
+## 管理者の操作を守る
+
+Render の Environment に `KUBARU_ADMIN_TOKEN`（好きな合言葉）を入れると、「予定をすべて消す」「仮想の旅行者を流す」は `https://<your-app>.onrender.com/?token=合言葉` で開いたときだけ使えるようになる。
 
 ## 動かす
 
@@ -73,6 +108,7 @@ python sim.py         # 導入前後のシミュレーションだけ動かす
 | `sim.py` | 導入前後のシミュレーション |
 | `server.py` | MCPサーバー、URL版の入口、ライブ画面用API |
 | `dashboard.html` | ライブ画面（混み具合ヒートマップ、届いた予定、シミュレーション比較） |
+| `forecast.py` | 公開の混雑予報ページ・JSON・sitemap、AIアクセスの記録 |
 | `trip.html` | 旅行者向けページ（登録なしで提案・確定・当日の組み直し） |
 | `server.json` / `publish-mcp.yml` | 公式MCPレジストリへの登録用 |
 

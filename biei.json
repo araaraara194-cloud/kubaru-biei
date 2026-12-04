@@ -1,74 +1,507 @@
 {
-  "_note": "くばるAI 美瑛版のデモ用データ。駐車台数・ふだんの混み具合・滞在時間・座標はすべて仮の値（概算）です。実データが手に入ったら差し替えます。",
-  "area": "北海道 美瑛町",
-  "day_start": "08:00",
-  "day_end": "18:00",
-  "slot_minutes": 30,
-  "weekend_multiplier": 1.2,
-  "safety_margin": 0.2,
-  "reserve_share": 0.3,
-  "reserve_release_minutes": 90,
-  "hold_minutes": 15,
-  "offer_minutes": 30,
-  "road_factor": 1.35,
-  "speed_kmh": 40,
-  "start_places": {
-    "biei_station": {"name": "美瑛駅", "lat": 43.5883, "lon": 142.4672, "aliases": ["美瑛駅", "駅", "美瑛市街", "biei station"]},
-    "shirogane": {"name": "白金温泉", "lat": 43.4800, "lon": 142.6420, "aliases": ["白金", "白金温泉の宿", "shirogane"]},
-    "asahikawa_airport": {"name": "旭川空港", "lat": 43.6708, "lon": 142.4475, "aliases": ["旭川空港", "空港", "asahikawa airport"]}
+ "_note": "出典がある値は各スポットの sources に記録。sources がない値はデモ用の仮の値。",
+ "area": "北海道 美瑛町",
+ "day_start": "08:00",
+ "day_end": "18:00",
+ "slot_minutes": 30,
+ "weekend_multiplier": 1.2,
+ "safety_margin": 0.2,
+ "min_spare_cars": 6,
+ "reserve_share": 0.3,
+ "reserve_release_minutes": 90,
+ "hold_minutes": 15,
+ "offer_minutes": 30,
+ "road_factor": 1.35,
+ "speed_kmh": 40,
+ "start_places": {
+  "biei_station": {
+   "name": "美瑛駅",
+   "lat": 43.5883,
+   "lon": 142.4672,
+   "aliases": [
+    "美瑛駅",
+    "駅",
+    "美瑛市街",
+    "biei station"
+   ]
   },
-  "spots": [
-    {"id": "aoiike", "name": "白金青い池", "short": "青い池", "lat": 43.4936, "lon": 142.6143, "cap": 120, "stay": 30,
-     "tags": ["景色", "写真", "水辺"], "popularity": 1.0, "peak_util": 0.75, "profile": "midday",
-     "aliases": ["青い池", "白金青い池", "あおいいけ", "blue pond"]},
-    {"id": "shirahige", "name": "白ひげの滝", "short": "白ひげの滝", "lat": 43.4797, "lon": 142.6398, "cap": 40, "stay": 20,
-     "tags": ["滝", "景色", "写真"], "popularity": 0.7, "peak_util": 0.7, "profile": "midday",
-     "aliases": ["白ひげの滝", "白髭の滝", "白ひげ", "滝", "shirahige"]},
-    {"id": "onsen", "name": "びえい白金温泉", "short": "白金温泉", "lat": 43.4795, "lon": 142.6430, "cap": 60, "stay": 90,
-     "tags": ["温泉", "休憩"], "popularity": 0.4, "peak_util": 0.5, "profile": "afternoon",
-     "aliases": ["白金温泉", "温泉", "びえい白金温泉", "hot spring", "onsen"]},
-    {"id": "birke", "name": "道の駅びえい「白金ビルケ」", "short": "白金ビルケ", "lat": 43.4870, "lon": 142.6348, "cap": 80, "stay": 40,
-     "tags": ["カフェ", "休憩", "食事", "買い物"], "popularity": 0.5, "peak_util": 0.6, "profile": "midday",
-     "aliases": ["白金ビルケ", "ビルケ", "道の駅", "birke"]},
-    {"id": "bogakudai", "name": "十勝岳望岳台", "short": "望岳台", "lat": 43.4442, "lon": 142.6380, "cap": 50, "stay": 40,
-     "tags": ["山", "景色", "散策"], "popularity": 0.3, "peak_util": 0.4, "profile": "morning",
-     "aliases": ["望岳台", "十勝岳望岳台", "十勝岳", "bogakudai"]},
-    {"id": "kenmary", "name": "ケンとメリーの木", "short": "ケンとメリー", "lat": 43.5951, "lon": 142.4436, "cap": 20, "stay": 15,
-     "tags": ["写真", "景色"], "popularity": 0.8, "peak_util": 0.75, "profile": "midday",
-     "aliases": ["ケンとメリーの木", "ケンとメリー", "ken and mary"]},
-    {"id": "hokusei", "name": "北西の丘展望公園", "short": "北西の丘", "lat": 43.5939, "lon": 142.4614, "cap": 60, "stay": 25,
-     "tags": ["景色", "写真", "花"], "popularity": 0.7, "peak_util": 0.7, "profile": "midday",
-     "aliases": ["北西の丘", "北西の丘展望公園", "hokusei"]},
-    {"id": "shinei", "name": "新栄の丘展望公園", "short": "新栄の丘", "lat": 43.5492, "lon": 142.4771, "cap": 50, "stay": 25,
-     "tags": ["景色", "夕日", "写真"], "popularity": 0.6, "peak_util": 0.65, "profile": "evening",
-     "aliases": ["新栄の丘", "新栄の丘展望公園", "夕日", "shinei"]},
-    {"id": "xmas", "name": "クリスマスツリーの木", "short": "クリスマスツリー", "lat": 43.5605, "lon": 142.4305, "cap": 12, "stay": 10,
-     "tags": ["写真"], "popularity": 0.6, "peak_util": 0.7, "profile": "midday",
-     "aliases": ["クリスマスツリーの木", "クリスマスツリー", "christmas tree"],
-     "note": "近くに大きな駐車場がない。畑や私有地に入らないこと"},
-    {"id": "takushinkan", "name": "拓真館", "short": "拓真館", "lat": 43.5383, "lon": 142.4868, "cap": 40, "stay": 40,
-     "tags": ["写真", "ギャラリー", "散策"], "popularity": 0.4, "peak_util": 0.5, "profile": "midday",
-     "aliases": ["拓真館", "takushinkan"]}
-  ],
-  "profiles": {
-    "_note": "時刻（時）ごとの、ピークに対する混み具合の割合（仮）",
-    "morning":   {"8": 0.5, "9": 0.8, "10": 1.0, "11": 0.95, "12": 0.8, "13": 0.7, "14": 0.6, "15": 0.5, "16": 0.35, "17": 0.2},
-    "midday":    {"8": 0.15, "9": 0.4, "10": 0.75, "11": 1.0, "12": 1.0, "13": 0.9, "14": 0.75, "15": 0.55, "16": 0.35, "17": 0.2},
-    "afternoon": {"8": 0.1, "9": 0.2, "10": 0.35, "11": 0.5, "12": 0.6, "13": 0.75, "14": 0.9, "15": 1.0, "16": 0.9, "17": 0.7},
-    "evening":   {"8": 0.1, "9": 0.2, "10": 0.35, "11": 0.5, "12": 0.55, "13": 0.55, "14": 0.6, "15": 0.75, "16": 1.0, "17": 0.95}
+  "shirogane": {
+   "name": "白金温泉",
+   "lat": 43.48,
+   "lon": 142.642,
+   "aliases": [
+    "白金",
+    "白金温泉の宿",
+    "shirogane"
+   ]
   },
-  "interest_words": {
-    "景色": ["景色", "絶景", "眺め", "丘", "風景", "view", "scenery"],
-    "写真": ["写真", "撮影", "映え", "インスタ", "photo"],
-    "カフェ": ["カフェ", "コーヒー", "スイーツ", "cafe", "coffee"],
-    "食事": ["食事", "ランチ", "ご飯", "グルメ", "lunch", "food"],
-    "温泉": ["温泉", "お風呂", "onsen", "hot spring"],
-    "滝": ["滝", "waterfall"],
-    "山": ["山", "登山", "火山", "mountain"],
-    "散策": ["散歩", "散策", "歩き", "walk", "hike"],
-    "夕日": ["夕日", "夕焼け", "sunset"],
-    "花": ["花", "flower"],
-    "買い物": ["買い物", "お土産", "shopping", "souvenir"],
-    "休憩": ["休憩", "のんびり", "ゆっくり", "relax"]
+  "asahikawa_airport": {
+   "name": "旭川空港",
+   "lat": 43.6708,
+   "lon": 142.4475,
+   "aliases": [
+    "旭川空港",
+    "空港",
+    "asahikawa airport"
+   ]
   }
+ },
+ "spots": [
+  {
+   "id": "aoiike",
+   "name": "白金青い池",
+   "short": "青い池",
+   "lat": 43.4936,
+   "lon": 142.6143,
+   "cap": 220,
+   "stay": 30,
+   "tags": [
+    "景色",
+    "写真",
+    "水辺"
+   ],
+   "popularity": 1.0,
+   "peak_util": 0.75,
+   "profile": "midday",
+   "aliases": [
+    "青い池",
+    "白金青い池",
+    "あおいいけ",
+    "blue pond"
+   ],
+   "parking_status": "available",
+   "cap_verified": true,
+   "cap_trust": "secondary",
+   "bus_cap": 20,
+   "parking_hours": {
+    "5-10": "07:00-19:00",
+    "11-4": "08:00-21:30"
+   },
+   "sources": {
+    "cap": "普通車220台・バス20台（美瑛町観光協会の施設情報を引用した複数サイトで一致。観光協会ページを直接照合する）",
+    "fee": "乗用車1回1,000円",
+    "parking_status": "駐車場あり（普通車220台・バス20台の情報と同じ出典）"
+   }
+  },
+  {
+   "id": "shirahige",
+   "name": "白ひげの滝",
+   "short": "白ひげの滝",
+   "lat": 43.4797,
+   "lon": 142.6398,
+   "cap": 40,
+   "stay": 20,
+   "tags": [
+    "滝",
+    "景色",
+    "写真"
+   ],
+   "popularity": 0.7,
+   "peak_util": 0.7,
+   "profile": "midday",
+   "aliases": [
+    "白ひげの滝",
+    "白髭の滝",
+    "白ひげ",
+    "滝",
+    "shirahige"
+   ],
+   "parking_status": "unverified",
+   "cap_verified": false,
+   "cap_trust": "estimated",
+   "sources": {}
+  },
+  {
+   "id": "onsen",
+   "name": "びえい白金温泉",
+   "short": "白金温泉",
+   "lat": 43.4795,
+   "lon": 142.643,
+   "cap": 60,
+   "stay": 90,
+   "tags": [
+    "温泉",
+    "休憩"
+   ],
+   "popularity": 0.4,
+   "peak_util": 0.5,
+   "profile": "afternoon",
+   "aliases": [
+    "白金温泉",
+    "温泉",
+    "びえい白金温泉",
+    "hot spring",
+    "onsen"
+   ],
+   "parking_status": "unverified",
+   "cap_verified": false,
+   "cap_trust": "estimated",
+   "sources": {}
+  },
+  {
+   "id": "birke",
+   "name": "道の駅びえい「白金ビルケ」",
+   "short": "白金ビルケ",
+   "lat": 43.487,
+   "lon": 142.6348,
+   "cap": 80,
+   "stay": 40,
+   "tags": [
+    "カフェ",
+    "休憩",
+    "食事",
+    "買い物"
+   ],
+   "popularity": 0.5,
+   "peak_util": 0.6,
+   "profile": "midday",
+   "aliases": [
+    "白金ビルケ",
+    "ビルケ",
+    "道の駅",
+    "birke"
+   ],
+   "parking_status": "unverified",
+   "cap_verified": false,
+   "cap_trust": "estimated",
+   "sources": {}
+  },
+  {
+   "id": "bogakudai",
+   "name": "十勝岳望岳台",
+   "short": "望岳台",
+   "lat": 43.4442,
+   "lon": 142.638,
+   "cap": 50,
+   "stay": 40,
+   "tags": [
+    "山",
+    "景色",
+    "散策"
+   ],
+   "popularity": 0.3,
+   "peak_util": 0.4,
+   "profile": "morning",
+   "aliases": [
+    "望岳台",
+    "十勝岳望岳台",
+    "十勝岳",
+    "bogakudai"
+   ],
+   "parking_status": "unverified",
+   "cap_verified": false,
+   "cap_trust": "estimated",
+   "sources": {}
+  },
+  {
+   "id": "kenmary",
+   "name": "ケンとメリーの木",
+   "short": "ケンとメリー",
+   "lat": 43.5951,
+   "lon": 142.4436,
+   "cap": 20,
+   "stay": 15,
+   "tags": [
+    "写真",
+    "景色"
+   ],
+   "popularity": 0.8,
+   "peak_util": 0.75,
+   "profile": "midday",
+   "aliases": [
+    "ケンとメリーの木",
+    "ケンとメリー",
+    "ken and mary"
+   ],
+   "parking_status": "limited",
+   "cap_verified": false,
+   "sources": {
+    "parking_status": "美瑛町観光協会（駐車場あり・バス駐車場あり、台数の記載なし）",
+    "cap": "未確認（仮の20台）"
+   },
+   "note": "駐車場はあるが台数は未確認。路上・路肩への長時間停車は禁止",
+   "cap_trust": "estimated"
+  },
+  {
+   "id": "hokusei",
+   "name": "北西の丘展望公園",
+   "short": "北西の丘",
+   "lat": 43.5939,
+   "lon": 142.4614,
+   "cap": 60,
+   "stay": 25,
+   "tags": [
+    "景色",
+    "写真",
+    "花"
+   ],
+   "popularity": 0.7,
+   "peak_util": 0.7,
+   "profile": "midday",
+   "aliases": [
+    "北西の丘",
+    "北西の丘展望公園",
+    "hokusei"
+   ],
+   "parking_status": "unverified",
+   "cap_verified": false,
+   "cap_trust": "estimated",
+   "sources": {}
+  },
+  {
+   "id": "shinei",
+   "name": "新栄の丘展望公園",
+   "short": "新栄の丘",
+   "lat": 43.5492,
+   "lon": 142.4771,
+   "cap": 30,
+   "stay": 25,
+   "tags": [
+    "景色",
+    "夕日",
+    "写真"
+   ],
+   "popularity": 0.6,
+   "peak_util": 0.65,
+   "profile": "evening",
+   "aliases": [
+    "新栄の丘",
+    "新栄の丘展望公園",
+    "夕日",
+    "shinei"
+   ],
+   "parking_status": "available",
+   "cap_verified": false,
+   "cap_trust": "conflict",
+   "closed_months": [
+    12,
+    1,
+    2,
+    3
+   ],
+   "sources": {
+    "cap": "出典未記入",
+    "closed_months": "冬季は駐車場利用不可（るるぶ・調査報告）。閉鎖の正確な期間は要確認（12〜3月で仮置き）",
+    "parking_status": "駐車場あり（るるぶ・北海道公式観光サイト）"
+   }
+  },
+  {
+   "id": "xmas",
+   "name": "クリスマスツリーの木",
+   "short": "クリスマスツリー",
+   "lat": 43.5605,
+   "lon": 142.4305,
+   "cap": 0,
+   "stay": 10,
+   "tags": [
+    "写真"
+   ],
+   "popularity": 0.6,
+   "peak_util": 0.7,
+   "profile": "midday",
+   "aliases": [
+    "クリスマスツリーの木",
+    "クリスマスツリー",
+    "christmas tree"
+   ],
+   "note": "駐車場なし。周辺は生活道路で駐停車禁止。畑や私有地に入らないこと",
+   "parking_status": "no_parking",
+   "cap_verified": true,
+   "access_rules": [
+    {
+     "from": "11-28",
+     "to": "03-14",
+     "start": "09:00",
+     "end": "16:00",
+     "kind": "pedestrian_only",
+     "note": "2026/11/28〜2027/3/14 9:00〜16:00 町道美馬牛旭東線が歩行者専用（関係者以外の車両は通行不可）",
+     "source": "美瑛町の公式案内（調査報告で受領・未照合）／北海道新聞で同種の規制を確認"
+    }
+   ],
+   "alt_access": "冬は観光協会のシャトルバス「クリスマスツリーライナー」（12月1日〜2月28日、年末年始は運休日あり。乗降場所・時刻は観光協会の案内で確認）",
+   "sources": {
+    "parking_status": "美瑛町観光協会（駐車場なし・路上駐車禁止の案内）",
+    "access_rules": "北海道新聞（旭川東署が冬季日中に周辺町道1.2kmを歩行者専用化）／今季の期間は美瑛町の案内（要確認）"
+   },
+   "cap_trust": "official",
+   "shuttle": {
+    "name": "クリスマスツリーライナー",
+    "from": "12-01",
+    "to": "02-28",
+    "note": "年末年始に運休日あり。乗降場所・時刻は観光協会の案内で確認",
+    "trust": "relayed"
+   }
+  },
+  {
+   "id": "takushinkan",
+   "name": "拓真館",
+   "short": "拓真館",
+   "lat": 43.5383,
+   "lon": 142.4868,
+   "cap": 14,
+   "stay": 40,
+   "tags": [
+    "写真",
+    "ギャラリー",
+    "散策"
+   ],
+   "popularity": 0.4,
+   "peak_util": 0.5,
+   "profile": "midday",
+   "aliases": [
+    "拓真館",
+    "takushinkan"
+   ],
+   "parking_status": "limited",
+   "cap_verified": false,
+   "cap_trust": "relayed",
+   "bus_cap": 12,
+   "sources": {
+    "cap": "出典未記入",
+    "parking_status": "駐車場あり（調査報告・未照合）"
+   }
+  }
+ ],
+ "profiles": {
+  "_note": "時刻（時）ごとの、ピークに対する混み具合の割合（仮）",
+  "morning": {
+   "8": 0.5,
+   "9": 0.8,
+   "10": 1.0,
+   "11": 0.95,
+   "12": 0.8,
+   "13": 0.7,
+   "14": 0.6,
+   "15": 0.5,
+   "16": 0.35,
+   "17": 0.2
+  },
+  "midday": {
+   "8": 0.15,
+   "9": 0.4,
+   "10": 0.75,
+   "11": 1.0,
+   "12": 1.0,
+   "13": 0.9,
+   "14": 0.75,
+   "15": 0.55,
+   "16": 0.35,
+   "17": 0.2
+  },
+  "afternoon": {
+   "8": 0.1,
+   "9": 0.2,
+   "10": 0.35,
+   "11": 0.5,
+   "12": 0.6,
+   "13": 0.75,
+   "14": 0.9,
+   "15": 1.0,
+   "16": 0.9,
+   "17": 0.7
+  },
+  "evening": {
+   "8": 0.1,
+   "9": 0.2,
+   "10": 0.35,
+   "11": 0.5,
+   "12": 0.55,
+   "13": 0.55,
+   "14": 0.6,
+   "15": 0.75,
+   "16": 1.0,
+   "17": 0.95
+  }
+ },
+ "interest_words": {
+  "景色": [
+   "景色",
+   "絶景",
+   "眺め",
+   "丘",
+   "風景",
+   "view",
+   "scenery"
+  ],
+  "写真": [
+   "写真",
+   "撮影",
+   "映え",
+   "インスタ",
+   "photo"
+  ],
+  "カフェ": [
+   "カフェ",
+   "コーヒー",
+   "スイーツ",
+   "cafe",
+   "coffee"
+  ],
+  "食事": [
+   "食事",
+   "ランチ",
+   "ご飯",
+   "グルメ",
+   "lunch",
+   "food"
+  ],
+  "温泉": [
+   "温泉",
+   "お風呂",
+   "onsen",
+   "hot spring"
+  ],
+  "滝": [
+   "滝",
+   "waterfall"
+  ],
+  "山": [
+   "山",
+   "登山",
+   "火山",
+   "mountain"
+  ],
+  "散策": [
+   "散歩",
+   "散策",
+   "歩き",
+   "walk",
+   "hike"
+  ],
+  "夕日": [
+   "夕日",
+   "夕焼け",
+   "sunset"
+  ],
+  "花": [
+   "花",
+   "flower"
+  ],
+  "買い物": [
+   "買い物",
+   "お土産",
+   "shopping",
+   "souvenir"
+  ],
+  "休憩": [
+   "休憩",
+   "のんびり",
+   "ゆっくり",
+   "relax"
+  ]
+ },
+ "parking_status_labels": {
+  "available": "駐車場あり",
+  "limited": "駐車場あり（台数が少ない・未確認）",
+  "no_parking": "駐車場なし",
+  "unverified": "未確認"
+ },
+ "trust_levels": {
+  "official": "公式情報で確認済み",
+  "secondary": "公式を引用した複数の二次情報で確認",
+  "relayed": "調査報告で受け取ったが、こちらでは未照合",
+  "conflict": "情報源によって食い違いあり",
+  "estimated": "仮の値（推定）",
+  "operator": "施設管理者に確認済み"
+ }
 }

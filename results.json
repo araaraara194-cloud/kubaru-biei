@@ -1,0 +1,6356 @@
+{
+ "generated_at": "2026-12-04T16:27:49",
+ "n": 150,
+ "seeds": 10,
+ "main_condition": {
+  "adoption": 0.5,
+  "accept": null,
+  "noise": 0.15
+ },
+ "definitions": {
+  "満車": "利用率100%以上（空きがない）",
+  "満車に当たった組": "滞在中のどれかの30分コマが満車だった組の数（実数）",
+  "超過の延べ台数": "30分コマごとに、駐車台数をこえた台数を足した累計（実際の車の台数ではない）",
+  "利用率": "観光客のうち、くばるAIを使う割合。使わない人はいつもの回り方",
+  "受諾率": "くばるを使った人のうち、提案を受け入れる割合（None=時間の柔軟性ごと 高85%・中70%・低50%）",
+  "使わない人の分の予測": "別の乱数のたねで作った仮想旅行者のいつもの回り方 ×（1−利用率）。実際の別の日の観測ではない"
+ },
+ "main": {
+  "平日": {
+   "runs": 10,
+   "A": {
+    "hit_full_groups": {
+     "mean": 135,
+     "sd": 5.04,
+     "min": 128,
+     "max": 144
+    },
+    "over_cars": {
+     "mean": 224.9,
+     "sd": 19.201,
+     "min": 198,
+     "max": 259
+    },
+    "over_hours": {
+     "mean": 12.3,
+     "sd": 0.812,
+     "min": 11.0,
+     "max": 14.0
+    },
+    "peak_util": {
+     "mean": 2.905,
+     "sd": 0.237,
+     "min": 2.609,
+     "max": 3.31
+    },
+    "comfy_rate": {
+     "mean": 0.502,
+     "sd": 0.035,
+     "min": 0.46,
+     "max": 0.59
+    },
+    "must_rate": {
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "avg_drive_min": {
+     "mean": 95.7,
+     "sd": 1.418,
+     "min": 93,
+     "max": 98
+    },
+    "avg_spots": {
+     "mean": 5.048,
+     "sd": 0.092,
+     "min": 4.89,
+     "max": 5.18
+    },
+    "new_over_cells": {
+     "mean": 0,
+     "sd": 0.0,
+     "min": 0,
+     "max": 0
+    }
+   },
+   "B": {
+    "hit_full_groups": {
+     "mean": 78.4,
+     "sd": 7.761,
+     "min": 59,
+     "max": 87
+    },
+    "over_cars": {
+     "mean": 82.9,
+     "sd": 17.306,
+     "min": 58,
+     "max": 113
+    },
+    "over_hours": {
+     "mean": 7.7,
+     "sd": 1.03,
+     "min": 5.0,
+     "max": 8.5
+    },
+    "peak_util": {
+     "mean": 2.036,
+     "sd": 0.195,
+     "min": 1.792,
+     "max": 2.474
+    },
+    "comfy_rate": {
+     "mean": 0.675,
+     "sd": 0.034,
+     "min": 0.613,
+     "max": 0.736
+    },
+    "must_rate": {
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "avg_drive_min": {
+     "mean": 86.9,
+     "sd": 2.071,
+     "min": 84,
+     "max": 91
+    },
+    "avg_spots": {
+     "mean": 4.4,
+     "sd": 0.12,
+     "min": 4.18,
+     "max": 4.55
+    },
+    "new_over_cells": {
+     "mean": 0.1,
+     "sd": 0.3,
+     "min": 0,
+     "max": 1
+    }
+   },
+   "users_mean": 82.7,
+   "accepted_mean": 57.9,
+   "secondary_runs": 1
+  },
+  "土日": {
+   "runs": 10,
+   "A": {
+    "hit_full_groups": {
+     "mean": 139.6,
+     "sd": 4.363,
+     "min": 133,
+     "max": 147
+    },
+    "over_cars": {
+     "mean": 355.6,
+     "sd": 28.356,
+     "min": 311,
+     "max": 409
+    },
+    "over_hours": {
+     "mean": 16.15,
+     "sd": 1.05,
+     "min": 14.5,
+     "max": 18.0
+    },
+    "peak_util": {
+     "mean": 3.0,
+     "sd": 0.237,
+     "min": 2.688,
+     "max": 3.4
+    },
+    "comfy_rate": {
+     "mean": 0.39,
+     "sd": 0.028,
+     "min": 0.341,
+     "max": 0.441
+    },
+    "must_rate": {
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "avg_drive_min": {
+     "mean": 95.7,
+     "sd": 1.418,
+     "min": 93,
+     "max": 98
+    },
+    "avg_spots": {
+     "mean": 5.048,
+     "sd": 0.092,
+     "min": 4.89,
+     "max": 5.18
+    },
+    "new_over_cells": {
+     "mean": 0,
+     "sd": 0.0,
+     "min": 0,
+     "max": 0
+    }
+   },
+   "B": {
+    "hit_full_groups": {
+     "mean": 91.3,
+     "sd": 8.486,
+     "min": 80,
+     "max": 105
+    },
+    "over_cars": {
+     "mean": 164.5,
+     "sd": 32.172,
+     "min": 108,
+     "max": 213
+    },
+    "over_hours": {
+     "mean": 12.5,
+     "sd": 1.483,
+     "min": 10.0,
+     "max": 15.0
+    },
+    "peak_util": {
+     "mean": 2.173,
+     "sd": 0.173,
+     "min": 1.965,
+     "max": 2.497
+    },
+    "comfy_rate": {
+     "mean": 0.546,
+     "sd": 0.042,
+     "min": 0.498,
+     "max": 0.623
+    },
+    "must_rate": {
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "avg_drive_min": {
+     "mean": 85.6,
+     "sd": 2.375,
+     "min": 82,
+     "max": 90
+    },
+    "avg_spots": {
+     "mean": 4.249,
+     "sd": 0.145,
+     "min": 3.95,
+     "max": 4.41
+    },
+    "new_over_cells": {
+     "mean": 0.1,
+     "sd": 0.3,
+     "min": 0,
+     "max": 1
+    }
+   },
+   "users_mean": 82.7,
+   "accepted_mean": 55.9,
+   "secondary_runs": 1
+  }
+ },
+ "noise": {
+  "平日": [
+   {
+    "noise": 0.0,
+    "runs": 10,
+    "A": {
+     "hit_full_groups": {
+      "mean": 134.7,
+      "sd": 4.818,
+      "min": 128,
+      "max": 144
+     },
+     "over_cars": {
+      "mean": 225.1,
+      "sd": 16.453,
+      "min": 192,
+      "max": 249
+     },
+     "over_hours": {
+      "mean": 12.15,
+      "sd": 0.634,
+      "min": 11.5,
+      "max": 13.5
+     },
+     "peak_util": {
+      "mean": 2.894,
+      "sd": 0.225,
+      "min": 2.646,
+      "max": 3.288
+     },
+     "comfy_rate": {
+      "mean": 0.496,
+      "sd": 0.02,
+      "min": 0.473,
+      "max": 0.544
+     },
+     "must_rate": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "min": 1.0,
+      "max": 1.0
+     },
+     "avg_drive_min": {
+      "mean": 95.7,
+      "sd": 1.418,
+      "min": 93,
+      "max": 98
+     },
+     "avg_spots": {
+      "mean": 5.048,
+      "sd": 0.092,
+      "min": 4.89,
+      "max": 5.18
+     },
+     "new_over_cells": {
+      "mean": 0,
+      "sd": 0.0,
+      "min": 0,
+      "max": 0
+     }
+    },
+    "B": {
+     "hit_full_groups": {
+      "mean": 78.9,
+      "sd": 9.278,
+      "min": 59,
+      "max": 92
+     },
+     "over_cars": {
+      "mean": 83.8,
+      "sd": 18.329,
+      "min": 59,
+      "max": 108
+     },
+     "over_hours": {
+      "mean": 7.8,
+      "sd": 1.077,
+      "min": 5.0,
+      "max": 9.0
+     },
+     "peak_util": {
+      "mean": 2.03,
+      "sd": 0.198,
+      "min": 1.748,
+      "max": 2.462
+     },
+     "comfy_rate": {
+      "mean": 0.685,
+      "sd": 0.035,
+      "min": 0.625,
+      "max": 0.728
+     },
+     "must_rate": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "min": 1.0,
+      "max": 1.0
+     },
+     "avg_drive_min": {
+      "mean": 86.9,
+      "sd": 2.071,
+      "min": 84,
+      "max": 91
+     },
+     "avg_spots": {
+      "mean": 4.4,
+      "sd": 0.12,
+      "min": 4.18,
+      "max": 4.55
+     },
+     "new_over_cells": {
+      "mean": 0.1,
+      "sd": 0.3,
+      "min": 0,
+      "max": 1
+     }
+    },
+    "users_mean": 82.7,
+    "accepted_mean": 57.9,
+    "secondary_runs": 1
+   },
+   {
+    "noise": 0.15,
+    "runs": 10,
+    "A": {
+     "hit_full_groups": {
+      "mean": 135,
+      "sd": 5.04,
+      "min": 128,
+      "max": 144
+     },
+     "over_cars": {
+      "mean": 224.9,
+      "sd": 19.201,
+      "min": 198,
+      "max": 259
+     },
+     "over_hours": {
+      "mean": 12.3,
+      "sd": 0.812,
+      "min": 11.0,
+      "max": 14.0
+     },
+     "peak_util": {
+      "mean": 2.905,
+      "sd": 0.237,
+      "min": 2.609,
+      "max": 3.31
+     },
+     "comfy_rate": {
+      "mean": 0.502,
+      "sd": 0.035,
+      "min": 0.46,
+      "max": 0.59
+     },
+     "must_rate": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "min": 1.0,
+      "max": 1.0
+     },
+     "avg_drive_min": {
+      "mean": 95.7,
+      "sd": 1.418,
+      "min": 93,
+      "max": 98
+     },
+     "avg_spots": {
+      "mean": 5.048,
+      "sd": 0.092,
+      "min": 4.89,
+      "max": 5.18
+     },
+     "new_over_cells": {
+      "mean": 0,
+      "sd": 0.0,
+      "min": 0,
+      "max": 0
+     }
+    },
+    "B": {
+     "hit_full_groups": {
+      "mean": 78.4,
+      "sd": 7.761,
+      "min": 59,
+      "max": 87
+     },
+     "over_cars": {
+      "mean": 82.9,
+      "sd": 17.306,
+      "min": 58,
+      "max": 113
+     },
+     "over_hours": {
+      "mean": 7.7,
+      "sd": 1.03,
+      "min": 5.0,
+      "max": 8.5
+     },
+     "peak_util": {
+      "mean": 2.036,
+      "sd": 0.195,
+      "min": 1.792,
+      "max": 2.474
+     },
+     "comfy_rate": {
+      "mean": 0.675,
+      "sd": 0.034,
+      "min": 0.613,
+      "max": 0.736
+     },
+     "must_rate": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "min": 1.0,
+      "max": 1.0
+     },
+     "avg_drive_min": {
+      "mean": 86.9,
+      "sd": 2.071,
+      "min": 84,
+      "max": 91
+     },
+     "avg_spots": {
+      "mean": 4.4,
+      "sd": 0.12,
+      "min": 4.18,
+      "max": 4.55
+     },
+     "new_over_cells": {
+      "mean": 0.1,
+      "sd": 0.3,
+      "min": 0,
+      "max": 1
+     }
+    },
+    "users_mean": 82.7,
+    "accepted_mean": 57.9,
+    "secondary_runs": 1
+   },
+   {
+    "noise": 0.3,
+    "runs": 10,
+    "A": {
+     "hit_full_groups": {
+      "mean": 134.8,
+      "sd": 5.134,
+      "min": 127,
+      "max": 143
+     },
+     "over_cars": {
+      "mean": 237.8,
+      "sd": 27.549,
+      "min": 203,
+      "max": 287
+     },
+     "over_hours": {
+      "mean": 12.8,
+      "sd": 0.954,
+      "min": 11.5,
+      "max": 14.5
+     },
+     "peak_util": {
+      "mean": 2.926,
+      "sd": 0.241,
+      "min": 2.573,
+      "max": 3.331
+     },
+     "comfy_rate": {
+      "mean": 0.498,
+      "sd": 0.049,
+      "min": 0.419,
+      "max": 0.571
+     },
+     "must_rate": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "min": 1.0,
+      "max": 1.0
+     },
+     "avg_drive_min": {
+      "mean": 95.7,
+      "sd": 1.418,
+      "min": 93,
+      "max": 98
+     },
+     "avg_spots": {
+      "mean": 5.048,
+      "sd": 0.092,
+      "min": 4.89,
+      "max": 5.18
+     },
+     "new_over_cells": {
+      "mean": 0,
+      "sd": 0.0,
+      "min": 0,
+      "max": 0
+     }
+    },
+    "B": {
+     "hit_full_groups": {
+      "mean": 80.7,
+      "sd": 9.92,
+      "min": 59,
+      "max": 96
+     },
+     "over_cars": {
+      "mean": 92.4,
+      "sd": 21.763,
+      "min": 58,
+      "max": 139
+     },
+     "over_hours": {
+      "mean": 8.4,
+      "sd": 1.261,
+      "min": 5.5,
+      "max": 10.0
+     },
+     "peak_util": {
+      "mean": 2.053,
+      "sd": 0.184,
+      "min": 1.836,
+      "max": 2.485
+     },
+     "comfy_rate": {
+      "mean": 0.66,
+      "sd": 0.031,
+      "min": 0.609,
+      "max": 0.7
+     },
+     "must_rate": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "min": 1.0,
+      "max": 1.0
+     },
+     "avg_drive_min": {
+      "mean": 86.9,
+      "sd": 2.071,
+      "min": 84,
+      "max": 91
+     },
+     "avg_spots": {
+      "mean": 4.4,
+      "sd": 0.12,
+      "min": 4.18,
+      "max": 4.55
+     },
+     "new_over_cells": {
+      "mean": 0.3,
+      "sd": 0.64,
+      "min": 0,
+      "max": 2
+     }
+    },
+    "users_mean": 82.7,
+    "accepted_mean": 57.9,
+    "secondary_runs": 2
+   }
+  ],
+  "土日": [
+   {
+    "noise": 0.0,
+    "runs": 10,
+    "A": {
+     "hit_full_groups": {
+      "mean": 138.4,
+      "sd": 3.2,
+      "min": 134,
+      "max": 145
+     },
+     "over_cars": {
+      "mean": 337.3,
+      "sd": 21.964,
+      "min": 293,
+      "max": 373
+     },
+     "over_hours": {
+      "mean": 16.2,
+      "sd": 0.954,
+      "min": 14.5,
+      "max": 17.5
+     },
+     "peak_util": {
+      "mean": 2.985,
+      "sd": 0.225,
+      "min": 2.732,
+      "max": 3.375
+     },
+     "comfy_rate": {
+      "mean": 0.375,
+      "sd": 0.02,
+      "min": 0.338,
+      "max": 0.409
+     },
+     "must_rate": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "min": 1.0,
+      "max": 1.0
+     },
+     "avg_drive_min": {
+      "mean": 95.7,
+      "sd": 1.418,
+      "min": 93,
+      "max": 98
+     },
+     "avg_spots": {
+      "mean": 5.048,
+      "sd": 0.092,
+      "min": 4.89,
+      "max": 5.18
+     },
+     "new_over_cells": {
+      "mean": 0,
+      "sd": 0.0,
+      "min": 0,
+      "max": 0
+     }
+    },
+    "B": {
+     "hit_full_groups": {
+      "mean": 90.6,
+      "sd": 7.749,
+      "min": 78,
+      "max": 100
+     },
+     "over_cars": {
+      "mean": 143.4,
+      "sd": 28.211,
+      "min": 101,
+      "max": 185
+     },
+     "over_hours": {
+      "mean": 12.05,
+      "sd": 1.213,
+      "min": 9.5,
+      "max": 14.0
+     },
+     "peak_util": {
+      "mean": 2.165,
+      "sd": 0.171,
+      "min": 1.984,
+      "max": 2.484
+     },
+     "comfy_rate": {
+      "mean": 0.548,
+      "sd": 0.024,
+      "min": 0.509,
+      "max": 0.581
+     },
+     "must_rate": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "min": 1.0,
+      "max": 1.0
+     },
+     "avg_drive_min": {
+      "mean": 85.6,
+      "sd": 2.375,
+      "min": 82,
+      "max": 90
+     },
+     "avg_spots": {
+      "mean": 4.249,
+      "sd": 0.145,
+      "min": 3.95,
+      "max": 4.41
+     },
+     "new_over_cells": {
+      "mean": 0.1,
+      "sd": 0.3,
+      "min": 0,
+      "max": 1
+     }
+    },
+    "users_mean": 82.7,
+    "accepted_mean": 55.9,
+    "secondary_runs": 1
+   },
+   {
+    "noise": 0.15,
+    "runs": 10,
+    "A": {
+     "hit_full_groups": {
+      "mean": 139.6,
+      "sd": 4.363,
+      "min": 133,
+      "max": 147
+     },
+     "over_cars": {
+      "mean": 355.6,
+      "sd": 28.356,
+      "min": 311,
+      "max": 409
+     },
+     "over_hours": {
+      "mean": 16.15,
+      "sd": 1.05,
+      "min": 14.5,
+      "max": 18.0
+     },
+     "peak_util": {
+      "mean": 3.0,
+      "sd": 0.237,
+      "min": 2.688,
+      "max": 3.4
+     },
+     "comfy_rate": {
+      "mean": 0.39,
+      "sd": 0.028,
+      "min": 0.341,
+      "max": 0.441
+     },
+     "must_rate": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "min": 1.0,
+      "max": 1.0
+     },
+     "avg_drive_min": {
+      "mean": 95.7,
+      "sd": 1.418,
+      "min": 93,
+      "max": 98
+     },
+     "avg_spots": {
+      "mean": 5.048,
+      "sd": 0.092,
+      "min": 4.89,
+      "max": 5.18
+     },
+     "new_over_cells": {
+      "mean": 0,
+      "sd": 0.0,
+      "min": 0,
+      "max": 0
+     }
+    },
+    "B": {
+     "hit_full_groups": {
+      "mean": 91.3,
+      "sd": 8.486,
+      "min": 80,
+      "max": 105
+     },
+     "over_cars": {
+      "mean": 164.5,
+      "sd": 32.172,
+      "min": 108,
+      "max": 213
+     },
+     "over_hours": {
+      "mean": 12.5,
+      "sd": 1.483,
+      "min": 10.0,
+      "max": 15.0
+     },
+     "peak_util": {
+      "mean": 2.173,
+      "sd": 0.173,
+      "min": 1.965,
+      "max": 2.497
+     },
+     "comfy_rate": {
+      "mean": 0.546,
+      "sd": 0.042,
+      "min": 0.498,
+      "max": 0.623
+     },
+     "must_rate": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "min": 1.0,
+      "max": 1.0
+     },
+     "avg_drive_min": {
+      "mean": 85.6,
+      "sd": 2.375,
+      "min": 82,
+      "max": 90
+     },
+     "avg_spots": {
+      "mean": 4.249,
+      "sd": 0.145,
+      "min": 3.95,
+      "max": 4.41
+     },
+     "new_over_cells": {
+      "mean": 0.1,
+      "sd": 0.3,
+      "min": 0,
+      "max": 1
+     }
+    },
+    "users_mean": 82.7,
+    "accepted_mean": 55.9,
+    "secondary_runs": 1
+   },
+   {
+    "noise": 0.3,
+    "runs": 10,
+    "A": {
+     "hit_full_groups": {
+      "mean": 141.8,
+      "sd": 3.28,
+      "min": 136,
+      "max": 147
+     },
+     "over_cars": {
+      "mean": 400.5,
+      "sd": 47.12,
+      "min": 307,
+      "max": 495
+     },
+     "over_hours": {
+      "mean": 16.25,
+      "sd": 1.861,
+      "min": 12.5,
+      "max": 19.0
+     },
+     "peak_util": {
+      "mean": 3.028,
+      "sd": 0.239,
+      "min": 2.673,
+      "max": 3.426
+     },
+     "comfy_rate": {
+      "mean": 0.409,
+      "sd": 0.048,
+      "min": 0.323,
+      "max": 0.466
+     },
+     "must_rate": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "min": 1.0,
+      "max": 1.0
+     },
+     "avg_drive_min": {
+      "mean": 95.7,
+      "sd": 1.418,
+      "min": 93,
+      "max": 98
+     },
+     "avg_spots": {
+      "mean": 5.048,
+      "sd": 0.092,
+      "min": 4.89,
+      "max": 5.18
+     },
+     "new_over_cells": {
+      "mean": 0,
+      "sd": 0.0,
+      "min": 0,
+      "max": 0
+     }
+    },
+    "B": {
+     "hit_full_groups": {
+      "mean": 94.8,
+      "sd": 8.704,
+      "min": 82,
+      "max": 111
+     },
+     "over_cars": {
+      "mean": 208.8,
+      "sd": 41.904,
+      "min": 139,
+      "max": 279
+     },
+     "over_hours": {
+      "mean": 12.65,
+      "sd": 1.566,
+      "min": 9.5,
+      "max": 15.0
+     },
+     "peak_util": {
+      "mean": 2.195,
+      "sd": 0.17,
+      "min": 1.99,
+      "max": 2.51
+     },
+     "comfy_rate": {
+      "mean": 0.566,
+      "sd": 0.047,
+      "min": 0.493,
+      "max": 0.64
+     },
+     "must_rate": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "min": 1.0,
+      "max": 1.0
+     },
+     "avg_drive_min": {
+      "mean": 85.6,
+      "sd": 2.375,
+      "min": 82,
+      "max": 90
+     },
+     "avg_spots": {
+      "mean": 4.249,
+      "sd": 0.145,
+      "min": 3.95,
+      "max": 4.41
+     },
+     "new_over_cells": {
+      "mean": 0.1,
+      "sd": 0.3,
+      "min": 0,
+      "max": 1
+     }
+    },
+    "users_mean": 82.7,
+    "accepted_mean": 55.9,
+    "secondary_runs": 1
+   }
+  ]
+ },
+ "grid": {
+  "平日": [
+   {
+    "accept": 0.3,
+    "adoption": 0.1,
+    "runs": 10,
+    "A": {
+     "hit_full_groups": {
+      "mean": 135,
+      "sd": 5.04,
+      "min": 128,
+      "max": 144
+     },
+     "over_cars": {
+      "mean": 224.9,
+      "sd": 19.201,
+      "min": 198,
+      "max": 259
+     },
+     "over_hours": {
+      "mean": 12.3,
+      "sd": 0.812,
+      "min": 11.0,
+      "max": 14.0
+     },
+     "peak_util": {
+      "mean": 2.905,
+      "sd": 0.237,
+      "min": 2.609,
+      "max": 3.31
+     },
+     "comfy_rate": {
+      "mean": 0.502,
+      "sd": 0.035,
+      "min": 0.46,
+      "max": 0.59
+     },
+     "must_rate": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "min": 1.0,
+      "max": 1.0
+     },
+     "avg_drive_min": {
+      "mean": 95.7,
+      "sd": 1.418,
+      "min": 93,
+      "max": 98
+     },
+     "avg_spots": {
+      "mean": 5.048,
+      "sd": 0.092,
+      "min": 4.89,
+      "max": 5.18
+     },
+     "new_over_cells": {
+      "mean": 0,
+      "sd": 0.0,
+      "min": 0,
+      "max": 0
+     }
+    },
+    "B": {
+     "hit_full_groups": {
+      "mean": 131,
+      "sd": 7.733,
+      "min": 120,
+      "max": 143
+     },
+     "over_cars": {
+      "mean": 211.8,
+      "sd": 24.645,
+      "min": 176,
+      "max": 257
+     },
+     "over_hours": {
+      "mean": 12.1,
+      "sd": 1.02,
+      "min": 10.5,
+      "max": 14.0
+     },
+     "peak_util": {
+      "mean": 2.828,
+      "sd": 0.269,
+      "min": 2.478,
+      "max": 3.31
+     },
+     "comfy_rate": {
+      "mean": 0.513,
+      "sd": 0.036,
+      "min": 0.476,
+      "max": 0.603
+     },
+     "must_rate": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "min": 1.0,
+      "max": 1.0
+     },
+     "avg_drive_min": {
+      "mean": 94.8,
+      "sd": 1.4,
+      "min": 92,
+      "max": 97
+     },
+     "avg_spots": {
+      "mean": 4.992,
+      "sd": 0.099,
+      "min": 4.8,
+      "max": 5.14
+     },
+     "new_over_cells": {
+      "mean": 0.1,
+      "sd": 0.3,
+      "min": 0,
+      "max": 1
+     }
+    },
+    "users_mean": 16.7,
+    "accepted_mean": 4.3,
+    "secondary_runs": 1
+   },
+   {
+    "accept": 0.3,
+    "adoption": 0.3,
+    "runs": 10,
+    "A": {
+     "hit_full_groups": {
+      "mean": 135,
+      "sd": 5.04,
+      "min": 128,
+      "max": 144
+     },
+     "over_cars": {
+      "mean": 224.9,
+      "sd": 19.201,
+      "min": 198,
+      "max": 259
+     },
+     "over_hours": {
+      "mean": 12.3,
+      "sd": 0.812,
+      "min": 11.0,
+      "max": 14.0
+     },
+     "peak_util": {
+      "mean": 2.905,
+      "sd": 0.237,
+      "min": 2.609,
+      "max": 3.31
+     },
+     "comfy_rate": {
+      "mean": 0.502,
+      "sd": 0.035,
+      "min": 0.46,
+      "max": 0.59
+     },
+     "must_rate": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "min": 1.0,
+      "max": 1.0
+     },
+     "avg_drive_min": {
+      "mean": 95.7,
+      "sd": 1.418,
+      "min": 93,
+      "max": 98
+     },
+     "avg_spots": {
+      "mean": 5.048,
+      "sd": 0.092,
+      "min": 4.89,
+      "max": 5.18
+     },
+     "new_over_cells": {
+      "mean": 0,
+      "sd": 0.0,
+      "min": 0,
+      "max": 0
+     }
+    },
+    "B": {
+     "hit_full_groups": {
+      "mean": 121.2,
+      "sd": 5.93,
+      "min": 114,
+      "max": 135
+     },
+     "over_cars": {
+      "mean": 178.9,
+      "sd": 17.167,
+      "min": 140,
+      "max": 197
+     },
+     "over_hours": {
+      "mean": 11.45,
+      "sd": 1.036,
+      "min": 9.5,
+      "max": 12.5
+     },
+     "peak_util": {
+      "mean": 2.694,
+      "sd": 0.188,
+      "min": 2.427,
+      "max": 2.974
+     },
+     "comfy_rate": {
+      "mean": 0.542,
+      "sd": 0.026,
+      "min": 0.507,
+      "max": 0.587
+     },
+     "must_rate": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "min": 1.0,
+      "max": 1.0
+     },
+     "avg_drive_min": {
+      "mean": 93.1,
+      "sd": 1.446,
+      "min": 91,
+      "max": 95
+     },
+     "avg_spots": {
+      "mean": 4.87,
+      "sd": 0.106,
+      "min": 4.67,
+      "max": 5.05
+     },
+     "new_over_cells": {
+      "mean": 0.1,
+      "sd": 0.3,
+      "min": 0,
+      "max": 1
+     }
+    },
+    "users_mean": 50.2,
+    "accepted_mean": 16.1,
+    "secondary_runs": 1
+   },
+   {
+    "accept": 0.3,
+    "adoption": 0.5,
+    "runs": 10,
+    "A": {
+     "hit_full_groups": {
+      "mean": 135,
+      "sd": 5.04,
+      "min": 128,
+      "max": 144
+     },
+     "over_cars": {
+      "mean": 224.9,
+      "sd": 19.201,
+      "min": 198,
+      "max": 259
+     },
+     "over_hours": {
+      "mean": 12.3,
+      "sd": 0.812,
+      "min": 11.0,
+      "max": 14.0
+     },
+     "peak_util": {
+      "mean": 2.905,
+      "sd": 0.237,
+      "min": 2.609,
+      "max": 3.31
+     },
+     "comfy_rate": {
+      "mean": 0.502,
+      "sd": 0.035,
+      "min": 0.46,
+      "max": 0.59
+     },
+     "must_rate": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "min": 1.0,
+      "max": 1.0
+     },
+     "avg_drive_min": {
+      "mean": 95.7,
+      "sd": 1.418,
+      "min": 93,
+      "max": 98
+     },
+     "avg_spots": {
+      "mean": 5.048,
+      "sd": 0.092,
+      "min": 4.89,
+      "max": 5.18
+     },
+     "new_over_cells": {
+      "mean": 0,
+      "sd": 0.0,
+      "min": 0,
+      "max": 0
+     }
+    },
+    "B": {
+     "hit_full_groups": {
+      "mean": 112.9,
+      "sd": 7.286,
+      "min": 103,
+      "max": 128
+     },
+     "over_cars": {
+      "mean": 156.7,
+      "sd": 22.601,
+      "min": 132,
+      "max": 200
+     },
+     "over_hours": {
+      "mean": 10.85,
+      "sd": 1.026,
+      "min": 9.5,
+      "max": 13.5
+     },
+     "peak_util": {
+      "mean": 2.603,
+      "sd": 0.269,
+      "min": 2.221,
+      "max": 3.038
+     },
+     "comfy_rate": {
+      "mean": 0.57,
+      "sd": 0.031,
+      "min": 0.514,
+      "max": 0.618
+     },
+     "must_rate": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "min": 1.0,
+      "max": 1.0
+     },
+     "avg_drive_min": {
+      "mean": 92.5,
+      "sd": 1.857,
+      "min": 89,
+      "max": 95
+     },
+     "avg_spots": {
+      "mean": 4.815,
+      "sd": 0.102,
+      "min": 4.65,
+      "max": 4.97
+     },
+     "new_over_cells": {
+      "mean": 0,
+      "sd": 0.0,
+      "min": 0,
+      "max": 0
+     }
+    },
+    "users_mean": 82.7,
+    "accepted_mean": 23.4,
+    "secondary_runs": 0
+   },
+   {
+    "accept": 0.3,
+    "adoption": 0.7,
+    "runs": 10,
+    "A": {
+     "hit_full_groups": {
+      "mean": 135,
+      "sd": 5.04,
+      "min": 128,
+      "max": 144
+     },
+     "over_cars": {
+      "mean": 224.9,
+      "sd": 19.201,
+      "min": 198,
+      "max": 259
+     },
+     "over_hours": {
+      "mean": 12.3,
+      "sd": 0.812,
+      "min": 11.0,
+      "max": 14.0
+     },
+     "peak_util": {
+      "mean": 2.905,
+      "sd": 0.237,
+      "min": 2.609,
+      "max": 3.31
+     },
+     "comfy_rate": {
+      "mean": 0.502,
+      "sd": 0.035,
+      "min": 0.46,
+      "max": 0.59
+     },
+     "must_rate": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "min": 1.0,
+      "max": 1.0
+     },
+     "avg_drive_min": {
+      "mean": 95.7,
+      "sd": 1.418,
+      "min": 93,
+      "max": 98
+     },
+     "avg_spots": {
+      "mean": 5.048,
+      "sd": 0.092,
+      "min": 4.89,
+      "max": 5.18
+     },
+     "new_over_cells": {
+      "mean": 0,
+      "sd": 0.0,
+      "min": 0,
+      "max": 0
+     }
+    },
+    "B": {
+     "hit_full_groups": {
+      "mean": 107.8,
+      "sd": 7.208,
+      "min": 97,
+      "max": 122
+     },
+     "over_cars": {
+      "mean": 134.5,
+      "sd": 26.276,
+      "min": 98,
+      "max": 180
+     },
+     "over_hours": {
+      "mean": 10.45,
+      "sd": 1.254,
+      "min": 8.5,
+      "max": 13.0
+     },
+     "peak_util": {
+      "mean": 2.36,
+      "sd": 0.258,
+      "min": 1.899,
+      "max": 2.881
+     },
+     "comfy_rate": {
+      "mean": 0.57,
+      "sd": 0.031,
+      "min": 0.525,
+      "max": 0.621
+     },
+     "must_rate": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "min": 1.0,
+      "max": 1.0
+     },
+     "avg_drive_min": {
+      "mean": 90.5,
+      "sd": 2.11,
+      "min": 86,
+      "max": 94
+     },
+     "avg_spots": {
+      "mean": 4.725,
+      "sd": 0.112,
+      "min": 4.52,
+      "max": 4.89
+     },
+     "new_over_cells": {
+      "mean": 0.3,
+      "sd": 0.64,
+      "min": 0,
+      "max": 2
+     }
+    },
+    "users_mean": 111,
+    "accepted_mean": 33.2,
+    "secondary_runs": 2
+   },
+   {
+    "accept": 0.5,
+    "adoption": 0.1,
+    "runs": 10,
+    "A": {
+     "hit_full_groups": {
+      "mean": 135,
+      "sd": 5.04,
+      "min": 128,
+      "max": 144
+     },
+     "over_cars": {
+      "mean": 224.9,
+      "sd": 19.201,
+      "min": 198,
+      "max": 259
+     },
+     "over_hours": {
+      "mean": 12.3,
+      "sd": 0.812,
+      "min": 11.0,
+      "max": 14.0
+     },
+     "peak_util": {
+      "mean": 2.905,
+      "sd": 0.237,
+      "min": 2.609,
+      "max": 3.31
+     },
+     "comfy_rate": {
+      "mean": 0.502,
+      "sd": 0.035,
+      "min": 0.46,
+      "max": 0.59
+     },
+     "must_rate": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "min": 1.0,
+      "max": 1.0
+     },
+     "avg_drive_min": {
+      "mean": 95.7,
+      "sd": 1.418,
+      "min": 93,
+      "max": 98
+     },
+     "avg_spots": {
+      "mean": 5.048,
+      "sd": 0.092,
+      "min": 4.89,
+      "max": 5.18
+     },
+     "new_over_cells": {
+      "mean": 0,
+      "sd": 0.0,
+      "min": 0,
+      "max": 0
+     }
+    },
+    "B": {
+     "hit_full_groups": {
+      "mean": 128.7,
+      "sd": 7.811,
+      "min": 119,
+      "max": 141
+     },
+     "over_cars": {
+      "mean": 203.1,
+      "sd": 25.552,
+      "min": 166,
+      "max": 251
+     },
+     "over_hours": {
+      "mean": 12.1,
+      "sd": 0.995,
+      "min": 10.5,
+      "max": 14.0
+     },
+     "peak_util": {
+      "mean": 2.784,
+      "sd": 0.235,
+      "min": 2.464,
+      "max": 3.15
+     },
+     "comfy_rate": {
+      "mean": 0.52,
+      "sd": 0.035,
+      "min": 0.481,
+      "max": 0.61
+     },
+     "must_rate": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "min": 1.0,
+      "max": 1.0
+     },
+     "avg_drive_min": {
+      "mean": 94.3,
+      "sd": 1.487,
+      "min": 92,
+      "max": 97
+     },
+     "avg_spots": {
+      "mean": 4.955,
+      "sd": 0.119,
+      "min": 4.72,
+      "max": 5.13
+     },
+     "new_over_cells": {
+      "mean": 0.3,
+      "sd": 0.458,
+      "min": 0,
+      "max": 1
+     }
+    },
+    "users_mean": 16.7,
+    "accepted_mean": 7.6,
+    "secondary_runs": 3
+   },
+   {
+    "accept": 0.5,
+    "adoption": 0.3,
+    "runs": 10,
+    "A": {
+     "hit_full_groups": {
+      "mean": 135,
+      "sd": 5.04,
+      "min": 128,
+      "max": 144
+     },
+     "over_cars": {
+      "mean": 224.9,
+      "sd": 19.201,
+      "min": 198,
+      "max": 259
+     },
+     "over_hours": {
+      "mean": 12.3,
+      "sd": 0.812,
+      "min": 11.0,
+      "max": 14.0
+     },
+     "peak_util": {
+      "mean": 2.905,
+      "sd": 0.237,
+      "min": 2.609,
+      "max": 3.31
+     },
+     "comfy_rate": {
+      "mean": 0.502,
+      "sd": 0.035,
+      "min": 0.46,
+      "max": 0.59
+     },
+     "must_rate": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "min": 1.0,
+      "max": 1.0
+     },
+     "avg_drive_min": {
+      "mean": 95.7,
+      "sd": 1.418,
+      "min": 93,
+      "max": 98
+     },
+     "avg_spots": {
+      "mean": 5.048,
+      "sd": 0.092,
+      "min": 4.89,
+      "max": 5.18
+     },
+     "new_over_cells": {
+      "mean": 0,
+      "sd": 0.0,
+      "min": 0,
+      "max": 0
+     }
+    },
+    "B": {
+     "hit_full_groups": {
+      "mean": 111.7,
+      "sd": 5.849,
+      "min": 104,
+      "max": 121
+     },
+     "over_cars": {
+      "mean": 154.9,
+      "sd": 16.79,
+      "min": 120,
+      "max": 171
+     },
+     "over_hours": {
+      "mean": 11.0,
+      "sd": 1.183,
+      "min": 9.0,
+      "max": 12.5
+     },
+     "peak_util": {
+      "mean": 2.544,
+      "sd": 0.17,
+      "min": 2.324,
+      "max": 2.864
+     },
+     "comfy_rate": {
+      "mean": 0.564,
+      "sd": 0.03,
+      "min": 0.51,
+      "max": 0.621
+     },
+     "must_rate": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "min": 1.0,
+      "max": 1.0
+     },
+     "avg_drive_min": {
+      "mean": 91.7,
+      "sd": 1.616,
+      "min": 89,
+      "max": 94
+     },
+     "avg_spots": {
+      "mean": 4.76,
+      "sd": 0.104,
+      "min": 4.59,
+      "max": 4.93
+     },
+     "new_over_cells": {
+      "mean": 0.2,
+      "sd": 0.4,
+      "min": 0,
+      "max": 1
+     }
+    },
+    "users_mean": 50.2,
+    "accepted_mean": 26.2,
+    "secondary_runs": 2
+   },
+   {
+    "accept": 0.5,
+    "adoption": 0.5,
+    "runs": 10,
+    "A": {
+     "hit_full_groups": {
+      "mean": 135,
+      "sd": 5.04,
+      "min": 128,
+      "max": 144
+     },
+     "over_cars": {
+      "mean": 224.9,
+      "sd": 19.201,
+      "min": 198,
+      "max": 259
+     },
+     "over_hours": {
+      "mean": 12.3,
+      "sd": 0.812,
+      "min": 11.0,
+      "max": 14.0
+     },
+     "peak_util": {
+      "mean": 2.905,
+      "sd": 0.237,
+      "min": 2.609,
+      "max": 3.31
+     },
+     "comfy_rate": {
+      "mean": 0.502,
+      "sd": 0.035,
+      "min": 0.46,
+      "max": 0.59
+     },
+     "must_rate": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "min": 1.0,
+      "max": 1.0
+     },
+     "avg_drive_min": {
+      "mean": 95.7,
+      "sd": 1.418,
+      "min": 93,
+      "max": 98
+     },
+     "avg_spots": {
+      "mean": 5.048,
+      "sd": 0.092,
+      "min": 4.89,
+      "max": 5.18
+     },
+     "new_over_cells": {
+      "mean": 0,
+      "sd": 0.0,
+      "min": 0,
+      "max": 0
+     }
+    },
+    "B": {
+     "hit_full_groups": {
+      "mean": 100,
+      "sd": 7.308,
+      "min": 91,
+      "max": 113
+     },
+     "over_cars": {
+      "mean": 117.2,
+      "sd": 19.462,
+      "min": 92,
+      "max": 160
+     },
+     "over_hours": {
+      "mean": 9.85,
+      "sd": 0.709,
+      "min": 8.5,
+      "max": 11.0
+     },
+     "peak_util": {
+      "mean": 2.296,
+      "sd": 0.274,
+      "min": 1.998,
+      "max": 2.902
+     },
+     "comfy_rate": {
+      "mean": 0.613,
+      "sd": 0.038,
+      "min": 0.561,
+      "max": 0.668
+     },
+     "must_rate": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "min": 1.0,
+      "max": 1.0
+     },
+     "avg_drive_min": {
+      "mean": 90.1,
+      "sd": 1.868,
+      "min": 88,
+      "max": 94
+     },
+     "avg_spots": {
+      "mean": 4.639,
+      "sd": 0.102,
+      "min": 4.45,
+      "max": 4.77
+     },
+     "new_over_cells": {
+      "mean": 0.2,
+      "sd": 0.4,
+      "min": 0,
+      "max": 1
+     }
+    },
+    "users_mean": 82.7,
+    "accepted_mean": 39.3,
+    "secondary_runs": 2
+   },
+   {
+    "accept": 0.5,
+    "adoption": 0.7,
+    "runs": 10,
+    "A": {
+     "hit_full_groups": {
+      "mean": 135,
+      "sd": 5.04,
+      "min": 128,
+      "max": 144
+     },
+     "over_cars": {
+      "mean": 224.9,
+      "sd": 19.201,
+      "min": 198,
+      "max": 259
+     },
+     "over_hours": {
+      "mean": 12.3,
+      "sd": 0.812,
+      "min": 11.0,
+      "max": 14.0
+     },
+     "peak_util": {
+      "mean": 2.905,
+      "sd": 0.237,
+      "min": 2.609,
+      "max": 3.31
+     },
+     "comfy_rate": {
+      "mean": 0.502,
+      "sd": 0.035,
+      "min": 0.46,
+      "max": 0.59
+     },
+     "must_rate": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "min": 1.0,
+      "max": 1.0
+     },
+     "avg_drive_min": {
+      "mean": 95.7,
+      "sd": 1.418,
+      "min": 93,
+      "max": 98
+     },
+     "avg_spots": {
+      "mean": 5.048,
+      "sd": 0.092,
+      "min": 4.89,
+      "max": 5.18
+     },
+     "new_over_cells": {
+      "mean": 0,
+      "sd": 0.0,
+      "min": 0,
+      "max": 0
+     }
+    },
+    "B": {
+     "hit_full_groups": {
+      "mean": 92.2,
+      "sd": 9.119,
+      "min": 81,
+      "max": 114
+     },
+     "over_cars": {
+      "mean": 88.3,
+      "sd": 18.483,
+      "min": 47,
+      "max": 112
+     },
+     "over_hours": {
+      "mean": 8.65,
+      "sd": 1.141,
+      "min": 7.0,
+      "max": 11.0
+     },
+     "peak_util": {
+      "mean": 2.03,
+      "sd": 0.251,
+      "min": 1.707,
+      "max": 2.596
+     },
+     "comfy_rate": {
+      "mean": 0.631,
+      "sd": 0.033,
+      "min": 0.562,
+      "max": 0.679
+     },
+     "must_rate": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "min": 1.0,
+      "max": 1.0
+     },
+     "avg_drive_min": {
+      "mean": 87.3,
+      "sd": 1.487,
+      "min": 85,
+      "max": 90
+     },
+     "avg_spots": {
+      "mean": 4.513,
+      "sd": 0.127,
+      "min": 4.23,
+      "max": 4.67
+     },
+     "new_over_cells": {
+      "mean": 0.3,
+      "sd": 0.458,
+      "min": 0,
+      "max": 1
+     }
+    },
+    "users_mean": 111,
+    "accepted_mean": 53.6,
+    "secondary_runs": 3
+   },
+   {
+    "accept": 0.7,
+    "adoption": 0.1,
+    "runs": 10,
+    "A": {
+     "hit_full_groups": {
+      "mean": 135,
+      "sd": 5.04,
+      "min": 128,
+      "max": 144
+     },
+     "over_cars": {
+      "mean": 224.9,
+      "sd": 19.201,
+      "min": 198,
+      "max": 259
+     },
+     "over_hours": {
+      "mean": 12.3,
+      "sd": 0.812,
+      "min": 11.0,
+      "max": 14.0
+     },
+     "peak_util": {
+      "mean": 2.905,
+      "sd": 0.237,
+      "min": 2.609,
+      "max": 3.31
+     },
+     "comfy_rate": {
+      "mean": 0.502,
+      "sd": 0.035,
+      "min": 0.46,
+      "max": 0.59
+     },
+     "must_rate": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "min": 1.0,
+      "max": 1.0
+     },
+     "avg_drive_min": {
+      "mean": 95.7,
+      "sd": 1.418,
+      "min": 93,
+      "max": 98
+     },
+     "avg_spots": {
+      "mean": 5.048,
+      "sd": 0.092,
+      "min": 4.89,
+      "max": 5.18
+     },
+     "new_over_cells": {
+      "mean": 0,
+      "sd": 0.0,
+      "min": 0,
+      "max": 0
+     }
+    },
+    "B": {
+     "hit_full_groups": {
+      "mean": 126.5,
+      "sd": 7.915,
+      "min": 117,
+      "max": 140
+     },
+     "over_cars": {
+      "mean": 194.9,
+      "sd": 25.149,
+      "min": 161,
+      "max": 246
+     },
+     "over_hours": {
+      "mean": 12.0,
+      "sd": 1.072,
+      "min": 10.5,
+      "max": 14.0
+     },
+     "peak_util": {
+      "mean": 2.714,
+      "sd": 0.21,
+      "min": 2.454,
+      "max": 3.079
+     },
+     "comfy_rate": {
+      "mean": 0.526,
+      "sd": 0.035,
+      "min": 0.481,
+      "max": 0.615
+     },
+     "must_rate": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "min": 1.0,
+      "max": 1.0
+     },
+     "avg_drive_min": {
+      "mean": 93.8,
+      "sd": 1.6,
+      "min": 91,
+      "max": 96
+     },
+     "avg_spots": {
+      "mean": 4.925,
+      "sd": 0.121,
+      "min": 4.69,
+      "max": 5.09
+     },
+     "new_over_cells": {
+      "mean": 0.3,
+      "sd": 0.458,
+      "min": 0,
+      "max": 1
+     }
+    },
+    "users_mean": 16.7,
+    "accepted_mean": 10.4,
+    "secondary_runs": 3
+   },
+   {
+    "accept": 0.7,
+    "adoption": 0.3,
+    "runs": 10,
+    "A": {
+     "hit_full_groups": {
+      "mean": 135,
+      "sd": 5.04,
+      "min": 128,
+      "max": 144
+     },
+     "over_cars": {
+      "mean": 224.9,
+      "sd": 19.201,
+      "min": 198,
+      "max": 259
+     },
+     "over_hours": {
+      "mean": 12.3,
+      "sd": 0.812,
+      "min": 11.0,
+      "max": 14.0
+     },
+     "peak_util": {
+      "mean": 2.905,
+      "sd": 0.237,
+      "min": 2.609,
+      "max": 3.31
+     },
+     "comfy_rate": {
+      "mean": 0.502,
+      "sd": 0.035,
+      "min": 0.46,
+      "max": 0.59
+     },
+     "must_rate": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "min": 1.0,
+      "max": 1.0
+     },
+     "avg_drive_min": {
+      "mean": 95.7,
+      "sd": 1.418,
+      "min": 93,
+      "max": 98
+     },
+     "avg_spots": {
+      "mean": 5.048,
+      "sd": 0.092,
+      "min": 4.89,
+      "max": 5.18
+     },
+     "new_over_cells": {
+      "mean": 0,
+      "sd": 0.0,
+      "min": 0,
+      "max": 0
+     }
+    },
+    "B": {
+     "hit_full_groups": {
+      "mean": 103.3,
+      "sd": 6.9,
+      "min": 93,
+      "max": 113
+     },
+     "over_cars": {
+      "mean": 132.2,
+      "sd": 17.046,
+      "min": 105,
+      "max": 159
+     },
+     "over_hours": {
+      "mean": 10.15,
+      "sd": 1.517,
+      "min": 7.5,
+      "max": 12.5
+     },
+     "peak_util": {
+      "mean": 2.402,
+      "sd": 0.18,
+      "min": 2.141,
+      "max": 2.722
+     },
+     "comfy_rate": {
+      "mean": 0.591,
+      "sd": 0.039,
+      "min": 0.521,
+      "max": 0.658
+     },
+     "must_rate": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "min": 1.0,
+      "max": 1.0
+     },
+     "avg_drive_min": {
+      "mean": 90.2,
+      "sd": 2.135,
+      "min": 86,
+      "max": 93
+     },
+     "avg_spots": {
+      "mean": 4.667,
+      "sd": 0.111,
+      "min": 4.52,
+      "max": 4.9
+     },
+     "new_over_cells": {
+      "mean": 0.1,
+      "sd": 0.3,
+      "min": 0,
+      "max": 1
+     }
+    },
+    "users_mean": 50.2,
+    "accepted_mean": 35.1,
+    "secondary_runs": 1
+   },
+   {
+    "accept": 0.7,
+    "adoption": 0.5,
+    "runs": 10,
+    "A": {
+     "hit_full_groups": {
+      "mean": 135,
+      "sd": 5.04,
+      "min": 128,
+      "max": 144
+     },
+     "over_cars": {
+      "mean": 224.9,
+      "sd": 19.201,
+      "min": 198,
+      "max": 259
+     },
+     "over_hours": {
+      "mean": 12.3,
+      "sd": 0.812,
+      "min": 11.0,
+      "max": 14.0
+     },
+     "peak_util": {
+      "mean": 2.905,
+      "sd": 0.237,
+      "min": 2.609,
+      "max": 3.31
+     },
+     "comfy_rate": {
+      "mean": 0.502,
+      "sd": 0.035,
+      "min": 0.46,
+      "max": 0.59
+     },
+     "must_rate": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "min": 1.0,
+      "max": 1.0
+     },
+     "avg_drive_min": {
+      "mean": 95.7,
+      "sd": 1.418,
+      "min": 93,
+      "max": 98
+     },
+     "avg_spots": {
+      "mean": 5.048,
+      "sd": 0.092,
+      "min": 4.89,
+      "max": 5.18
+     },
+     "new_over_cells": {
+      "mean": 0,
+      "sd": 0.0,
+      "min": 0,
+      "max": 0
+     }
+    },
+    "B": {
+     "hit_full_groups": {
+      "mean": 83.6,
+      "sd": 7.486,
+      "min": 73,
+      "max": 94
+     },
+     "over_cars": {
+      "mean": 79,
+      "sd": 15.323,
+      "min": 60,
+      "max": 112
+     },
+     "over_hours": {
+      "mean": 8.05,
+      "sd": 0.934,
+      "min": 6.5,
+      "max": 9.5
+     },
+     "peak_util": {
+      "mean": 1.986,
+      "sd": 0.225,
+      "min": 1.792,
+      "max": 2.596
+     },
+     "comfy_rate": {
+      "mean": 0.663,
+      "sd": 0.036,
+      "min": 0.593,
+      "max": 0.73
+     },
+     "must_rate": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "min": 1.0,
+      "max": 1.0
+     },
+     "avg_drive_min": {
+      "mean": 87.2,
+      "sd": 1.778,
+      "min": 84,
+      "max": 91
+     },
+     "avg_spots": {
+      "mean": 4.435,
+      "sd": 0.097,
+      "min": 4.28,
+      "max": 4.57
+     },
+     "new_over_cells": {
+      "mean": 0.2,
+      "sd": 0.4,
+      "min": 0,
+      "max": 1
+     }
+    },
+    "users_mean": 82.7,
+    "accepted_mean": 57.2,
+    "secondary_runs": 2
+   },
+   {
+    "accept": 0.7,
+    "adoption": 0.7,
+    "runs": 10,
+    "A": {
+     "hit_full_groups": {
+      "mean": 135,
+      "sd": 5.04,
+      "min": 128,
+      "max": 144
+     },
+     "over_cars": {
+      "mean": 224.9,
+      "sd": 19.201,
+      "min": 198,
+      "max": 259
+     },
+     "over_hours": {
+      "mean": 12.3,
+      "sd": 0.812,
+      "min": 11.0,
+      "max": 14.0
+     },
+     "peak_util": {
+      "mean": 2.905,
+      "sd": 0.237,
+      "min": 2.609,
+      "max": 3.31
+     },
+     "comfy_rate": {
+      "mean": 0.502,
+      "sd": 0.035,
+      "min": 0.46,
+      "max": 0.59
+     },
+     "must_rate": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "min": 1.0,
+      "max": 1.0
+     },
+     "avg_drive_min": {
+      "mean": 95.7,
+      "sd": 1.418,
+      "min": 93,
+      "max": 98
+     },
+     "avg_spots": {
+      "mean": 5.048,
+      "sd": 0.092,
+      "min": 4.89,
+      "max": 5.18
+     },
+     "new_over_cells": {
+      "mean": 0,
+      "sd": 0.0,
+      "min": 0,
+      "max": 0
+     }
+    },
+    "B": {
+     "hit_full_groups": {
+      "mean": 59.6,
+      "sd": 11.209,
+      "min": 31,
+      "max": 72
+     },
+     "over_cars": {
+      "mean": 46.8,
+      "sd": 13.629,
+      "min": 20,
+      "max": 63
+     },
+     "over_hours": {
+      "mean": 5.55,
+      "sd": 1.404,
+      "min": 2.0,
+      "max": 7.0
+     },
+     "peak_util": {
+      "mean": 1.629,
+      "sd": 0.202,
+      "min": 1.35,
+      "max": 2.024
+     },
+     "comfy_rate": {
+      "mean": 0.709,
+      "sd": 0.03,
+      "min": 0.666,
+      "max": 0.766
+     },
+     "must_rate": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "min": 1.0,
+      "max": 1.0
+     },
+     "avg_drive_min": {
+      "mean": 84.3,
+      "sd": 2.532,
+      "min": 80,
+      "max": 87
+     },
+     "avg_spots": {
+      "mean": 4.222,
+      "sd": 0.12,
+      "min": 3.91,
+      "max": 4.36
+     },
+     "new_over_cells": {
+      "mean": 0.1,
+      "sd": 0.3,
+      "min": 0,
+      "max": 1
+     }
+    },
+    "users_mean": 111,
+    "accepted_mean": 77.1,
+    "secondary_runs": 1
+   }
+  ],
+  "土日": [
+   {
+    "accept": 0.3,
+    "adoption": 0.1,
+    "runs": 10,
+    "A": {
+     "hit_full_groups": {
+      "mean": 139.6,
+      "sd": 4.363,
+      "min": 133,
+      "max": 147
+     },
+     "over_cars": {
+      "mean": 355.6,
+      "sd": 28.356,
+      "min": 311,
+      "max": 409
+     },
+     "over_hours": {
+      "mean": 16.15,
+      "sd": 1.05,
+      "min": 14.5,
+      "max": 18.0
+     },
+     "peak_util": {
+      "mean": 3.0,
+      "sd": 0.237,
+      "min": 2.688,
+      "max": 3.4
+     },
+     "comfy_rate": {
+      "mean": 0.39,
+      "sd": 0.028,
+      "min": 0.341,
+      "max": 0.441
+     },
+     "must_rate": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "min": 1.0,
+      "max": 1.0
+     },
+     "avg_drive_min": {
+      "mean": 95.7,
+      "sd": 1.418,
+      "min": 93,
+      "max": 98
+     },
+     "avg_spots": {
+      "mean": 5.048,
+      "sd": 0.092,
+      "min": 4.89,
+      "max": 5.18
+     },
+     "new_over_cells": {
+      "mean": 0,
+      "sd": 0.0,
+      "min": 0,
+      "max": 0
+     }
+    },
+    "B": {
+     "hit_full_groups": {
+      "mean": 135.9,
+      "sd": 4.989,
+      "min": 129,
+      "max": 145
+     },
+     "over_cars": {
+      "mean": 339.8,
+      "sd": 33.394,
+      "min": 299,
+      "max": 391
+     },
+     "over_hours": {
+      "mean": 15.85,
+      "sd": 1.285,
+      "min": 13.5,
+      "max": 18.0
+     },
+     "peak_util": {
+      "mean": 2.929,
+      "sd": 0.264,
+      "min": 2.573,
+      "max": 3.4
+     },
+     "comfy_rate": {
+      "mean": 0.404,
+      "sd": 0.032,
+      "min": 0.344,
+      "max": 0.458
+     },
+     "must_rate": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "min": 1.0,
+      "max": 1.0
+     },
+     "avg_drive_min": {
+      "mean": 94.8,
+      "sd": 1.536,
+      "min": 92,
+      "max": 97
+     },
+     "avg_spots": {
+      "mean": 4.977,
+      "sd": 0.115,
+      "min": 4.77,
+      "max": 5.15
+     },
+     "new_over_cells": {
+      "mean": 0.1,
+      "sd": 0.3,
+      "min": 0,
+      "max": 1
+     }
+    },
+    "users_mean": 16.7,
+    "accepted_mean": 4.3,
+    "secondary_runs": 1
+   },
+   {
+    "accept": 0.3,
+    "adoption": 0.3,
+    "runs": 10,
+    "A": {
+     "hit_full_groups": {
+      "mean": 139.6,
+      "sd": 4.363,
+      "min": 133,
+      "max": 147
+     },
+     "over_cars": {
+      "mean": 355.6,
+      "sd": 28.356,
+      "min": 311,
+      "max": 409
+     },
+     "over_hours": {
+      "mean": 16.15,
+      "sd": 1.05,
+      "min": 14.5,
+      "max": 18.0
+     },
+     "peak_util": {
+      "mean": 3.0,
+      "sd": 0.237,
+      "min": 2.688,
+      "max": 3.4
+     },
+     "comfy_rate": {
+      "mean": 0.39,
+      "sd": 0.028,
+      "min": 0.341,
+      "max": 0.441
+     },
+     "must_rate": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "min": 1.0,
+      "max": 1.0
+     },
+     "avg_drive_min": {
+      "mean": 95.7,
+      "sd": 1.418,
+      "min": 93,
+      "max": 98
+     },
+     "avg_spots": {
+      "mean": 5.048,
+      "sd": 0.092,
+      "min": 4.89,
+      "max": 5.18
+     },
+     "new_over_cells": {
+      "mean": 0,
+      "sd": 0.0,
+      "min": 0,
+      "max": 0
+     }
+    },
+    "B": {
+     "hit_full_groups": {
+      "mean": 126.6,
+      "sd": 4.454,
+      "min": 119,
+      "max": 133
+     },
+     "over_cars": {
+      "mean": 297.6,
+      "sd": 28.338,
+      "min": 258,
+      "max": 343
+     },
+     "over_hours": {
+      "mean": 15.2,
+      "sd": 1.418,
+      "min": 13.0,
+      "max": 17.5
+     },
+     "peak_util": {
+      "mean": 2.737,
+      "sd": 0.204,
+      "min": 2.512,
+      "max": 3.068
+     },
+     "comfy_rate": {
+      "mean": 0.427,
+      "sd": 0.038,
+      "min": 0.346,
+      "max": 0.473
+     },
+     "must_rate": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "min": 1.0,
+      "max": 1.0
+     },
+     "avg_drive_min": {
+      "mean": 92.8,
+      "sd": 1.887,
+      "min": 90,
+      "max": 95
+     },
+     "avg_spots": {
+      "mean": 4.82,
+      "sd": 0.118,
+      "min": 4.6,
+      "max": 4.99
+     },
+     "new_over_cells": {
+      "mean": 0.1,
+      "sd": 0.3,
+      "min": 0,
+      "max": 1
+     }
+    },
+    "users_mean": 50.2,
+    "accepted_mean": 16,
+    "secondary_runs": 1
+   },
+   {
+    "accept": 0.3,
+    "adoption": 0.5,
+    "runs": 10,
+    "A": {
+     "hit_full_groups": {
+      "mean": 139.6,
+      "sd": 4.363,
+      "min": 133,
+      "max": 147
+     },
+     "over_cars": {
+      "mean": 355.6,
+      "sd": 28.356,
+      "min": 311,
+      "max": 409
+     },
+     "over_hours": {
+      "mean": 16.15,
+      "sd": 1.05,
+      "min": 14.5,
+      "max": 18.0
+     },
+     "peak_util": {
+      "mean": 3.0,
+      "sd": 0.237,
+      "min": 2.688,
+      "max": 3.4
+     },
+     "comfy_rate": {
+      "mean": 0.39,
+      "sd": 0.028,
+      "min": 0.341,
+      "max": 0.441
+     },
+     "must_rate": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "min": 1.0,
+      "max": 1.0
+     },
+     "avg_drive_min": {
+      "mean": 95.7,
+      "sd": 1.418,
+      "min": 93,
+      "max": 98
+     },
+     "avg_spots": {
+      "mean": 5.048,
+      "sd": 0.092,
+      "min": 4.89,
+      "max": 5.18
+     },
+     "new_over_cells": {
+      "mean": 0,
+      "sd": 0.0,
+      "min": 0,
+      "max": 0
+     }
+    },
+    "B": {
+     "hit_full_groups": {
+      "mean": 121.1,
+      "sd": 6.139,
+      "min": 113,
+      "max": 130
+     },
+     "over_cars": {
+      "mean": 267.6,
+      "sd": 30.748,
+      "min": 227,
+      "max": 319
+     },
+     "over_hours": {
+      "mean": 15.1,
+      "sd": 1.338,
+      "min": 13.0,
+      "max": 17.0
+     },
+     "peak_util": {
+      "mean": 2.673,
+      "sd": 0.222,
+      "min": 2.322,
+      "max": 3.068
+     },
+     "comfy_rate": {
+      "mean": 0.438,
+      "sd": 0.028,
+      "min": 0.403,
+      "max": 0.498
+     },
+     "must_rate": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "min": 1.0,
+      "max": 1.0
+     },
+     "avg_drive_min": {
+      "mean": 92.1,
+      "sd": 1.921,
+      "min": 89,
+      "max": 95
+     },
+     "avg_spots": {
+      "mean": 4.747,
+      "sd": 0.1,
+      "min": 4.57,
+      "max": 4.87
+     },
+     "new_over_cells": {
+      "mean": 0.3,
+      "sd": 0.458,
+      "min": 0,
+      "max": 1
+     }
+    },
+    "users_mean": 82.7,
+    "accepted_mean": 23.2,
+    "secondary_runs": 3
+   },
+   {
+    "accept": 0.3,
+    "adoption": 0.7,
+    "runs": 10,
+    "A": {
+     "hit_full_groups": {
+      "mean": 139.6,
+      "sd": 4.363,
+      "min": 133,
+      "max": 147
+     },
+     "over_cars": {
+      "mean": 355.6,
+      "sd": 28.356,
+      "min": 311,
+      "max": 409
+     },
+     "over_hours": {
+      "mean": 16.15,
+      "sd": 1.05,
+      "min": 14.5,
+      "max": 18.0
+     },
+     "peak_util": {
+      "mean": 3.0,
+      "sd": 0.237,
+      "min": 2.688,
+      "max": 3.4
+     },
+     "comfy_rate": {
+      "mean": 0.39,
+      "sd": 0.028,
+      "min": 0.341,
+      "max": 0.441
+     },
+     "must_rate": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "min": 1.0,
+      "max": 1.0
+     },
+     "avg_drive_min": {
+      "mean": 95.7,
+      "sd": 1.418,
+      "min": 93,
+      "max": 98
+     },
+     "avg_spots": {
+      "mean": 5.048,
+      "sd": 0.092,
+      "min": 4.89,
+      "max": 5.18
+     },
+     "new_over_cells": {
+      "mean": 0,
+      "sd": 0.0,
+      "min": 0,
+      "max": 0
+     }
+    },
+    "B": {
+     "hit_full_groups": {
+      "mean": 116.6,
+      "sd": 7.539,
+      "min": 104,
+      "max": 127
+     },
+     "over_cars": {
+      "mean": 234.7,
+      "sd": 32.964,
+      "min": 200,
+      "max": 297
+     },
+     "over_hours": {
+      "mean": 14.65,
+      "sd": 1.343,
+      "min": 12.0,
+      "max": 17.5
+     },
+     "peak_util": {
+      "mean": 2.477,
+      "sd": 0.28,
+      "min": 1.993,
+      "max": 2.917
+     },
+     "comfy_rate": {
+      "mean": 0.459,
+      "sd": 0.042,
+      "min": 0.406,
+      "max": 0.529
+     },
+     "must_rate": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "min": 1.0,
+      "max": 1.0
+     },
+     "avg_drive_min": {
+      "mean": 90.3,
+      "sd": 2.052,
+      "min": 87,
+      "max": 94
+     },
+     "avg_spots": {
+      "mean": 4.649,
+      "sd": 0.13,
+      "min": 4.39,
+      "max": 4.81
+     },
+     "new_over_cells": {
+      "mean": 0.5,
+      "sd": 0.671,
+      "min": 0,
+      "max": 2
+     }
+    },
+    "users_mean": 111,
+    "accepted_mean": 33.1,
+    "secondary_runs": 4
+   },
+   {
+    "accept": 0.5,
+    "adoption": 0.1,
+    "runs": 10,
+    "A": {
+     "hit_full_groups": {
+      "mean": 139.6,
+      "sd": 4.363,
+      "min": 133,
+      "max": 147
+     },
+     "over_cars": {
+      "mean": 355.6,
+      "sd": 28.356,
+      "min": 311,
+      "max": 409
+     },
+     "over_hours": {
+      "mean": 16.15,
+      "sd": 1.05,
+      "min": 14.5,
+      "max": 18.0
+     },
+     "peak_util": {
+      "mean": 3.0,
+      "sd": 0.237,
+      "min": 2.688,
+      "max": 3.4
+     },
+     "comfy_rate": {
+      "mean": 0.39,
+      "sd": 0.028,
+      "min": 0.341,
+      "max": 0.441
+     },
+     "must_rate": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "min": 1.0,
+      "max": 1.0
+     },
+     "avg_drive_min": {
+      "mean": 95.7,
+      "sd": 1.418,
+      "min": 93,
+      "max": 98
+     },
+     "avg_spots": {
+      "mean": 5.048,
+      "sd": 0.092,
+      "min": 4.89,
+      "max": 5.18
+     },
+     "new_over_cells": {
+      "mean": 0,
+      "sd": 0.0,
+      "min": 0,
+      "max": 0
+     }
+    },
+    "B": {
+     "hit_full_groups": {
+      "mean": 133.8,
+      "sd": 5.134,
+      "min": 127,
+      "max": 143
+     },
+     "over_cars": {
+      "mean": 329,
+      "sd": 33.562,
+      "min": 281,
+      "max": 375
+     },
+     "over_hours": {
+      "mean": 15.75,
+      "sd": 1.309,
+      "min": 13.5,
+      "max": 18.0
+     },
+     "peak_util": {
+      "mean": 2.88,
+      "sd": 0.235,
+      "min": 2.557,
+      "max": 3.252
+     },
+     "comfy_rate": {
+      "mean": 0.412,
+      "sd": 0.034,
+      "min": 0.351,
+      "max": 0.461
+     },
+     "must_rate": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "min": 1.0,
+      "max": 1.0
+     },
+     "avg_drive_min": {
+      "mean": 94.4,
+      "sd": 1.855,
+      "min": 91,
+      "max": 98
+     },
+     "avg_spots": {
+      "mean": 4.936,
+      "sd": 0.135,
+      "min": 4.67,
+      "max": 5.14
+     },
+     "new_over_cells": {
+      "mean": 0.1,
+      "sd": 0.3,
+      "min": 0,
+      "max": 1
+     }
+    },
+    "users_mean": 16.7,
+    "accepted_mean": 7.3,
+    "secondary_runs": 1
+   },
+   {
+    "accept": 0.5,
+    "adoption": 0.3,
+    "runs": 10,
+    "A": {
+     "hit_full_groups": {
+      "mean": 139.6,
+      "sd": 4.363,
+      "min": 133,
+      "max": 147
+     },
+     "over_cars": {
+      "mean": 355.6,
+      "sd": 28.356,
+      "min": 311,
+      "max": 409
+     },
+     "over_hours": {
+      "mean": 16.15,
+      "sd": 1.05,
+      "min": 14.5,
+      "max": 18.0
+     },
+     "peak_util": {
+      "mean": 3.0,
+      "sd": 0.237,
+      "min": 2.688,
+      "max": 3.4
+     },
+     "comfy_rate": {
+      "mean": 0.39,
+      "sd": 0.028,
+      "min": 0.341,
+      "max": 0.441
+     },
+     "must_rate": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "min": 1.0,
+      "max": 1.0
+     },
+     "avg_drive_min": {
+      "mean": 95.7,
+      "sd": 1.418,
+      "min": 93,
+      "max": 98
+     },
+     "avg_spots": {
+      "mean": 5.048,
+      "sd": 0.092,
+      "min": 4.89,
+      "max": 5.18
+     },
+     "new_over_cells": {
+      "mean": 0,
+      "sd": 0.0,
+      "min": 0,
+      "max": 0
+     }
+    },
+    "B": {
+     "hit_full_groups": {
+      "mean": 119.1,
+      "sd": 4.7,
+      "min": 113,
+      "max": 127
+     },
+     "over_cars": {
+      "mean": 266.4,
+      "sd": 26.852,
+      "min": 228,
+      "max": 308
+     },
+     "over_hours": {
+      "mean": 14.6,
+      "sd": 1.562,
+      "min": 12.0,
+      "max": 17.0
+     },
+     "peak_util": {
+      "mean": 2.622,
+      "sd": 0.155,
+      "min": 2.441,
+      "max": 2.966
+     },
+     "comfy_rate": {
+      "mean": 0.456,
+      "sd": 0.037,
+      "min": 0.393,
+      "max": 0.515
+     },
+     "must_rate": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "min": 1.0,
+      "max": 1.0
+     },
+     "avg_drive_min": {
+      "mean": 91.3,
+      "sd": 1.847,
+      "min": 88,
+      "max": 94
+     },
+     "avg_spots": {
+      "mean": 4.672,
+      "sd": 0.131,
+      "min": 4.45,
+      "max": 4.85
+     },
+     "new_over_cells": {
+      "mean": 0.1,
+      "sd": 0.3,
+      "min": 0,
+      "max": 1
+     }
+    },
+    "users_mean": 50.2,
+    "accepted_mean": 26,
+    "secondary_runs": 1
+   },
+   {
+    "accept": 0.5,
+    "adoption": 0.5,
+    "runs": 10,
+    "A": {
+     "hit_full_groups": {
+      "mean": 139.6,
+      "sd": 4.363,
+      "min": 133,
+      "max": 147
+     },
+     "over_cars": {
+      "mean": 355.6,
+      "sd": 28.356,
+      "min": 311,
+      "max": 409
+     },
+     "over_hours": {
+      "mean": 16.15,
+      "sd": 1.05,
+      "min": 14.5,
+      "max": 18.0
+     },
+     "peak_util": {
+      "mean": 3.0,
+      "sd": 0.237,
+      "min": 2.688,
+      "max": 3.4
+     },
+     "comfy_rate": {
+      "mean": 0.39,
+      "sd": 0.028,
+      "min": 0.341,
+      "max": 0.441
+     },
+     "must_rate": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "min": 1.0,
+      "max": 1.0
+     },
+     "avg_drive_min": {
+      "mean": 95.7,
+      "sd": 1.418,
+      "min": 93,
+      "max": 98
+     },
+     "avg_spots": {
+      "mean": 5.048,
+      "sd": 0.092,
+      "min": 4.89,
+      "max": 5.18
+     },
+     "new_over_cells": {
+      "mean": 0,
+      "sd": 0.0,
+      "min": 0,
+      "max": 0
+     }
+    },
+    "B": {
+     "hit_full_groups": {
+      "mean": 109.1,
+      "sd": 6.833,
+      "min": 98,
+      "max": 120
+     },
+     "over_cars": {
+      "mean": 221.3,
+      "sd": 27.878,
+      "min": 178,
+      "max": 267
+     },
+     "over_hours": {
+      "mean": 13.85,
+      "sd": 1.397,
+      "min": 11.0,
+      "max": 16.5
+     },
+     "peak_util": {
+      "mean": 2.397,
+      "sd": 0.237,
+      "min": 2.084,
+      "max": 2.854
+     },
+     "comfy_rate": {
+      "mean": 0.475,
+      "sd": 0.039,
+      "min": 0.417,
+      "max": 0.54
+     },
+     "must_rate": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "min": 1.0,
+      "max": 1.0
+     },
+     "avg_drive_min": {
+      "mean": 89.6,
+      "sd": 2.154,
+      "min": 86,
+      "max": 94
+     },
+     "avg_spots": {
+      "mean": 4.558,
+      "sd": 0.107,
+      "min": 4.29,
+      "max": 4.66
+     },
+     "new_over_cells": {
+      "mean": 0.2,
+      "sd": 0.4,
+      "min": 0,
+      "max": 1
+     }
+    },
+    "users_mean": 82.7,
+    "accepted_mean": 38.4,
+    "secondary_runs": 2
+   },
+   {
+    "accept": 0.5,
+    "adoption": 0.7,
+    "runs": 10,
+    "A": {
+     "hit_full_groups": {
+      "mean": 139.6,
+      "sd": 4.363,
+      "min": 133,
+      "max": 147
+     },
+     "over_cars": {
+      "mean": 355.6,
+      "sd": 28.356,
+      "min": 311,
+      "max": 409
+     },
+     "over_hours": {
+      "mean": 16.15,
+      "sd": 1.05,
+      "min": 14.5,
+      "max": 18.0
+     },
+     "peak_util": {
+      "mean": 3.0,
+      "sd": 0.237,
+      "min": 2.688,
+      "max": 3.4
+     },
+     "comfy_rate": {
+      "mean": 0.39,
+      "sd": 0.028,
+      "min": 0.341,
+      "max": 0.441
+     },
+     "must_rate": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "min": 1.0,
+      "max": 1.0
+     },
+     "avg_drive_min": {
+      "mean": 95.7,
+      "sd": 1.418,
+      "min": 93,
+      "max": 98
+     },
+     "avg_spots": {
+      "mean": 5.048,
+      "sd": 0.092,
+      "min": 4.89,
+      "max": 5.18
+     },
+     "new_over_cells": {
+      "mean": 0,
+      "sd": 0.0,
+      "min": 0,
+      "max": 0
+     }
+    },
+    "B": {
+     "hit_full_groups": {
+      "mean": 98.1,
+      "sd": 6.488,
+      "min": 90,
+      "max": 112
+     },
+     "over_cars": {
+      "mean": 174,
+      "sd": 23.052,
+      "min": 139,
+      "max": 217
+     },
+     "over_hours": {
+      "mean": 13.1,
+      "sd": 1.463,
+      "min": 10.0,
+      "max": 15.5
+     },
+     "peak_util": {
+      "mean": 2.139,
+      "sd": 0.195,
+      "min": 1.806,
+      "max": 2.543
+     },
+     "comfy_rate": {
+      "mean": 0.513,
+      "sd": 0.041,
+      "min": 0.458,
+      "max": 0.579
+     },
+     "must_rate": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "min": 1.0,
+      "max": 1.0
+     },
+     "avg_drive_min": {
+      "mean": 86.5,
+      "sd": 1.962,
+      "min": 83,
+      "max": 90
+     },
+     "avg_spots": {
+      "mean": 4.388,
+      "sd": 0.135,
+      "min": 4.12,
+      "max": 4.57
+     },
+     "new_over_cells": {
+      "mean": 0.1,
+      "sd": 0.3,
+      "min": 0,
+      "max": 1
+     }
+    },
+    "users_mean": 111,
+    "accepted_mean": 52.6,
+    "secondary_runs": 1
+   },
+   {
+    "accept": 0.7,
+    "adoption": 0.1,
+    "runs": 10,
+    "A": {
+     "hit_full_groups": {
+      "mean": 139.6,
+      "sd": 4.363,
+      "min": 133,
+      "max": 147
+     },
+     "over_cars": {
+      "mean": 355.6,
+      "sd": 28.356,
+      "min": 311,
+      "max": 409
+     },
+     "over_hours": {
+      "mean": 16.15,
+      "sd": 1.05,
+      "min": 14.5,
+      "max": 18.0
+     },
+     "peak_util": {
+      "mean": 3.0,
+      "sd": 0.237,
+      "min": 2.688,
+      "max": 3.4
+     },
+     "comfy_rate": {
+      "mean": 0.39,
+      "sd": 0.028,
+      "min": 0.341,
+      "max": 0.441
+     },
+     "must_rate": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "min": 1.0,
+      "max": 1.0
+     },
+     "avg_drive_min": {
+      "mean": 95.7,
+      "sd": 1.418,
+      "min": 93,
+      "max": 98
+     },
+     "avg_spots": {
+      "mean": 5.048,
+      "sd": 0.092,
+      "min": 4.89,
+      "max": 5.18
+     },
+     "new_over_cells": {
+      "mean": 0,
+      "sd": 0.0,
+      "min": 0,
+      "max": 0
+     }
+    },
+    "B": {
+     "hit_full_groups": {
+      "mean": 131.6,
+      "sd": 6.02,
+      "min": 122,
+      "max": 142
+     },
+     "over_cars": {
+      "mean": 317.6,
+      "sd": 33.664,
+      "min": 270,
+      "max": 370
+     },
+     "over_hours": {
+      "mean": 15.6,
+      "sd": 1.393,
+      "min": 13.5,
+      "max": 18.0
+     },
+     "peak_util": {
+      "mean": 2.824,
+      "sd": 0.202,
+      "min": 2.532,
+      "max": 3.18
+     },
+     "comfy_rate": {
+      "mean": 0.418,
+      "sd": 0.031,
+      "min": 0.363,
+      "max": 0.461
+     },
+     "must_rate": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "min": 1.0,
+      "max": 1.0
+     },
+     "avg_drive_min": {
+      "mean": 93.8,
+      "sd": 2.088,
+      "min": 90,
+      "max": 97
+     },
+     "avg_spots": {
+      "mean": 4.9,
+      "sd": 0.141,
+      "min": 4.63,
+      "max": 5.08
+     },
+     "new_over_cells": {
+      "mean": 0.1,
+      "sd": 0.3,
+      "min": 0,
+      "max": 1
+     }
+    },
+    "users_mean": 16.7,
+    "accepted_mean": 10,
+    "secondary_runs": 1
+   },
+   {
+    "accept": 0.7,
+    "adoption": 0.3,
+    "runs": 10,
+    "A": {
+     "hit_full_groups": {
+      "mean": 139.6,
+      "sd": 4.363,
+      "min": 133,
+      "max": 147
+     },
+     "over_cars": {
+      "mean": 355.6,
+      "sd": 28.356,
+      "min": 311,
+      "max": 409
+     },
+     "over_hours": {
+      "mean": 16.15,
+      "sd": 1.05,
+      "min": 14.5,
+      "max": 18.0
+     },
+     "peak_util": {
+      "mean": 3.0,
+      "sd": 0.237,
+      "min": 2.688,
+      "max": 3.4
+     },
+     "comfy_rate": {
+      "mean": 0.39,
+      "sd": 0.028,
+      "min": 0.341,
+      "max": 0.441
+     },
+     "must_rate": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "min": 1.0,
+      "max": 1.0
+     },
+     "avg_drive_min": {
+      "mean": 95.7,
+      "sd": 1.418,
+      "min": 93,
+      "max": 98
+     },
+     "avg_spots": {
+      "mean": 5.048,
+      "sd": 0.092,
+      "min": 4.89,
+      "max": 5.18
+     },
+     "new_over_cells": {
+      "mean": 0,
+      "sd": 0.0,
+      "min": 0,
+      "max": 0
+     }
+    },
+    "B": {
+     "hit_full_groups": {
+      "mean": 111.7,
+      "sd": 3.874,
+      "min": 107,
+      "max": 117
+     },
+     "over_cars": {
+      "mean": 237.1,
+      "sd": 29.293,
+      "min": 190,
+      "max": 281
+     },
+     "over_hours": {
+      "mean": 14.15,
+      "sd": 1.566,
+      "min": 11.0,
+      "max": 16.5
+     },
+     "peak_util": {
+      "mean": 2.445,
+      "sd": 0.181,
+      "min": 2.227,
+      "max": 2.823
+     },
+     "comfy_rate": {
+      "mean": 0.481,
+      "sd": 0.037,
+      "min": 0.405,
+      "max": 0.539
+     },
+     "must_rate": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "min": 1.0,
+      "max": 1.0
+     },
+     "avg_drive_min": {
+      "mean": 89.3,
+      "sd": 2.369,
+      "min": 85,
+      "max": 92
+     },
+     "avg_spots": {
+      "mean": 4.553,
+      "sd": 0.127,
+      "min": 4.37,
+      "max": 4.78
+     },
+     "new_over_cells": {
+      "mean": 0.1,
+      "sd": 0.3,
+      "min": 0,
+      "max": 1
+     }
+    },
+    "users_mean": 50.2,
+    "accepted_mean": 34.4,
+    "secondary_runs": 1
+   },
+   {
+    "accept": 0.7,
+    "adoption": 0.5,
+    "runs": 10,
+    "A": {
+     "hit_full_groups": {
+      "mean": 139.6,
+      "sd": 4.363,
+      "min": 133,
+      "max": 147
+     },
+     "over_cars": {
+      "mean": 355.6,
+      "sd": 28.356,
+      "min": 311,
+      "max": 409
+     },
+     "over_hours": {
+      "mean": 16.15,
+      "sd": 1.05,
+      "min": 14.5,
+      "max": 18.0
+     },
+     "peak_util": {
+      "mean": 3.0,
+      "sd": 0.237,
+      "min": 2.688,
+      "max": 3.4
+     },
+     "comfy_rate": {
+      "mean": 0.39,
+      "sd": 0.028,
+      "min": 0.341,
+      "max": 0.441
+     },
+     "must_rate": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "min": 1.0,
+      "max": 1.0
+     },
+     "avg_drive_min": {
+      "mean": 95.7,
+      "sd": 1.418,
+      "min": 93,
+      "max": 98
+     },
+     "avg_spots": {
+      "mean": 5.048,
+      "sd": 0.092,
+      "min": 4.89,
+      "max": 5.18
+     },
+     "new_over_cells": {
+      "mean": 0,
+      "sd": 0.0,
+      "min": 0,
+      "max": 0
+     }
+    },
+    "B": {
+     "hit_full_groups": {
+      "mean": 95.6,
+      "sd": 6.086,
+      "min": 88,
+      "max": 107
+     },
+     "over_cars": {
+      "mean": 165.6,
+      "sd": 25.555,
+      "min": 125,
+      "max": 207
+     },
+     "over_hours": {
+      "mean": 12.4,
+      "sd": 1.428,
+      "min": 10.5,
+      "max": 14.5
+     },
+     "peak_util": {
+      "mean": 2.113,
+      "sd": 0.235,
+      "min": 1.903,
+      "max": 2.568
+     },
+     "comfy_rate": {
+      "mean": 0.53,
+      "sd": 0.045,
+      "min": 0.46,
+      "max": 0.594
+     },
+     "must_rate": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "min": 1.0,
+      "max": 1.0
+     },
+     "avg_drive_min": {
+      "mean": 86,
+      "sd": 2.145,
+      "min": 83,
+      "max": 90
+     },
+     "avg_spots": {
+      "mean": 4.295,
+      "sd": 0.104,
+      "min": 4.08,
+      "max": 4.41
+     },
+     "new_over_cells": {
+      "mean": 0.2,
+      "sd": 0.4,
+      "min": 0,
+      "max": 1
+     }
+    },
+    "users_mean": 82.7,
+    "accepted_mean": 55.7,
+    "secondary_runs": 2
+   },
+   {
+    "accept": 0.7,
+    "adoption": 0.7,
+    "runs": 10,
+    "A": {
+     "hit_full_groups": {
+      "mean": 139.6,
+      "sd": 4.363,
+      "min": 133,
+      "max": 147
+     },
+     "over_cars": {
+      "mean": 355.6,
+      "sd": 28.356,
+      "min": 311,
+      "max": 409
+     },
+     "over_hours": {
+      "mean": 16.15,
+      "sd": 1.05,
+      "min": 14.5,
+      "max": 18.0
+     },
+     "peak_util": {
+      "mean": 3.0,
+      "sd": 0.237,
+      "min": 2.688,
+      "max": 3.4
+     },
+     "comfy_rate": {
+      "mean": 0.39,
+      "sd": 0.028,
+      "min": 0.341,
+      "max": 0.441
+     },
+     "must_rate": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "min": 1.0,
+      "max": 1.0
+     },
+     "avg_drive_min": {
+      "mean": 95.7,
+      "sd": 1.418,
+      "min": 93,
+      "max": 98
+     },
+     "avg_spots": {
+      "mean": 5.048,
+      "sd": 0.092,
+      "min": 4.89,
+      "max": 5.18
+     },
+     "new_over_cells": {
+      "mean": 0,
+      "sd": 0.0,
+      "min": 0,
+      "max": 0
+     }
+    },
+    "B": {
+     "hit_full_groups": {
+      "mean": 78.6,
+      "sd": 7.074,
+      "min": 63,
+      "max": 90
+     },
+     "over_cars": {
+      "mean": 110.8,
+      "sd": 21.437,
+      "min": 66,
+      "max": 136
+     },
+     "over_hours": {
+      "mean": 10.5,
+      "sd": 1.162,
+      "min": 8.5,
+      "max": 12.0
+     },
+     "peak_util": {
+      "mean": 1.738,
+      "sd": 0.161,
+      "min": 1.507,
+      "max": 2.06
+     },
+     "comfy_rate": {
+      "mean": 0.578,
+      "sd": 0.048,
+      "min": 0.498,
+      "max": 0.652
+     },
+     "must_rate": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "min": 1.0,
+      "max": 1.0
+     },
+     "avg_drive_min": {
+      "mean": 82.5,
+      "sd": 2.907,
+      "min": 76,
+      "max": 86
+     },
+     "avg_spots": {
+      "mean": 4.05,
+      "sd": 0.154,
+      "min": 3.66,
+      "max": 4.21
+     },
+     "new_over_cells": {
+      "mean": 0.1,
+      "sd": 0.3,
+      "min": 0,
+      "max": 1
+     }
+    },
+    "users_mean": 111,
+    "accepted_mean": 74.6,
+    "secondary_runs": 1
+   }
+  ]
+ },
+ "sensitivity": {
+  "平日": [
+   {
+    "accept": 0.1,
+    "runs": 10,
+    "A": {
+     "hit_full_groups": {
+      "mean": 135,
+      "sd": 5.04,
+      "min": 128,
+      "max": 144
+     },
+     "over_cars": {
+      "mean": 224.9,
+      "sd": 19.201,
+      "min": 198,
+      "max": 259
+     },
+     "over_hours": {
+      "mean": 12.3,
+      "sd": 0.812,
+      "min": 11.0,
+      "max": 14.0
+     },
+     "peak_util": {
+      "mean": 2.905,
+      "sd": 0.237,
+      "min": 2.609,
+      "max": 3.31
+     },
+     "comfy_rate": {
+      "mean": 0.502,
+      "sd": 0.035,
+      "min": 0.46,
+      "max": 0.59
+     },
+     "must_rate": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "min": 1.0,
+      "max": 1.0
+     },
+     "avg_drive_min": {
+      "mean": 95.7,
+      "sd": 1.418,
+      "min": 93,
+      "max": 98
+     },
+     "avg_spots": {
+      "mean": 5.048,
+      "sd": 0.092,
+      "min": 4.89,
+      "max": 5.18
+     },
+     "new_over_cells": {
+      "mean": 0,
+      "sd": 0.0,
+      "min": 0,
+      "max": 0
+     }
+    },
+    "B": {
+     "hit_full_groups": {
+      "mean": 127.6,
+      "sd": 5.8,
+      "min": 119,
+      "max": 140
+     },
+     "over_cars": {
+      "mean": 199.7,
+      "sd": 18.874,
+      "min": 184,
+      "max": 242
+     },
+     "over_hours": {
+      "mean": 11.85,
+      "sd": 0.95,
+      "min": 11.0,
+      "max": 14.0
+     },
+     "peak_util": {
+      "mean": 2.8,
+      "sd": 0.233,
+      "min": 2.506,
+      "max": 3.238
+     },
+     "comfy_rate": {
+      "mean": 0.525,
+      "sd": 0.028,
+      "min": 0.495,
+      "max": 0.601
+     },
+     "must_rate": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "min": 1.0,
+      "max": 1.0
+     },
+     "avg_drive_min": {
+      "mean": 94.3,
+      "sd": 1.345,
+      "min": 92,
+      "max": 96
+     },
+     "avg_spots": {
+      "mean": 4.967,
+      "sd": 0.087,
+      "min": 4.83,
+      "max": 5.09
+     },
+     "new_over_cells": {
+      "mean": 0,
+      "sd": 0.0,
+      "min": 0,
+      "max": 0
+     }
+    },
+    "users_mean": 82.7,
+    "accepted_mean": 8.4,
+    "secondary_runs": 0
+   },
+   {
+    "accept": 0.3,
+    "runs": 10,
+    "A": {
+     "hit_full_groups": {
+      "mean": 135,
+      "sd": 5.04,
+      "min": 128,
+      "max": 144
+     },
+     "over_cars": {
+      "mean": 224.9,
+      "sd": 19.201,
+      "min": 198,
+      "max": 259
+     },
+     "over_hours": {
+      "mean": 12.3,
+      "sd": 0.812,
+      "min": 11.0,
+      "max": 14.0
+     },
+     "peak_util": {
+      "mean": 2.905,
+      "sd": 0.237,
+      "min": 2.609,
+      "max": 3.31
+     },
+     "comfy_rate": {
+      "mean": 0.502,
+      "sd": 0.035,
+      "min": 0.46,
+      "max": 0.59
+     },
+     "must_rate": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "min": 1.0,
+      "max": 1.0
+     },
+     "avg_drive_min": {
+      "mean": 95.7,
+      "sd": 1.418,
+      "min": 93,
+      "max": 98
+     },
+     "avg_spots": {
+      "mean": 5.048,
+      "sd": 0.092,
+      "min": 4.89,
+      "max": 5.18
+     },
+     "new_over_cells": {
+      "mean": 0,
+      "sd": 0.0,
+      "min": 0,
+      "max": 0
+     }
+    },
+    "B": {
+     "hit_full_groups": {
+      "mean": 112.9,
+      "sd": 7.286,
+      "min": 103,
+      "max": 128
+     },
+     "over_cars": {
+      "mean": 156.7,
+      "sd": 22.601,
+      "min": 132,
+      "max": 200
+     },
+     "over_hours": {
+      "mean": 10.85,
+      "sd": 1.026,
+      "min": 9.5,
+      "max": 13.5
+     },
+     "peak_util": {
+      "mean": 2.603,
+      "sd": 0.269,
+      "min": 2.221,
+      "max": 3.038
+     },
+     "comfy_rate": {
+      "mean": 0.57,
+      "sd": 0.031,
+      "min": 0.514,
+      "max": 0.618
+     },
+     "must_rate": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "min": 1.0,
+      "max": 1.0
+     },
+     "avg_drive_min": {
+      "mean": 92.5,
+      "sd": 1.857,
+      "min": 89,
+      "max": 95
+     },
+     "avg_spots": {
+      "mean": 4.815,
+      "sd": 0.102,
+      "min": 4.65,
+      "max": 4.97
+     },
+     "new_over_cells": {
+      "mean": 0,
+      "sd": 0.0,
+      "min": 0,
+      "max": 0
+     }
+    },
+    "users_mean": 82.7,
+    "accepted_mean": 23.4,
+    "secondary_runs": 0
+   },
+   {
+    "accept": 0.5,
+    "runs": 10,
+    "A": {
+     "hit_full_groups": {
+      "mean": 135,
+      "sd": 5.04,
+      "min": 128,
+      "max": 144
+     },
+     "over_cars": {
+      "mean": 224.9,
+      "sd": 19.201,
+      "min": 198,
+      "max": 259
+     },
+     "over_hours": {
+      "mean": 12.3,
+      "sd": 0.812,
+      "min": 11.0,
+      "max": 14.0
+     },
+     "peak_util": {
+      "mean": 2.905,
+      "sd": 0.237,
+      "min": 2.609,
+      "max": 3.31
+     },
+     "comfy_rate": {
+      "mean": 0.502,
+      "sd": 0.035,
+      "min": 0.46,
+      "max": 0.59
+     },
+     "must_rate": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "min": 1.0,
+      "max": 1.0
+     },
+     "avg_drive_min": {
+      "mean": 95.7,
+      "sd": 1.418,
+      "min": 93,
+      "max": 98
+     },
+     "avg_spots": {
+      "mean": 5.048,
+      "sd": 0.092,
+      "min": 4.89,
+      "max": 5.18
+     },
+     "new_over_cells": {
+      "mean": 0,
+      "sd": 0.0,
+      "min": 0,
+      "max": 0
+     }
+    },
+    "B": {
+     "hit_full_groups": {
+      "mean": 100,
+      "sd": 7.308,
+      "min": 91,
+      "max": 113
+     },
+     "over_cars": {
+      "mean": 117.2,
+      "sd": 19.462,
+      "min": 92,
+      "max": 160
+     },
+     "over_hours": {
+      "mean": 9.85,
+      "sd": 0.709,
+      "min": 8.5,
+      "max": 11.0
+     },
+     "peak_util": {
+      "mean": 2.296,
+      "sd": 0.274,
+      "min": 1.998,
+      "max": 2.902
+     },
+     "comfy_rate": {
+      "mean": 0.613,
+      "sd": 0.038,
+      "min": 0.561,
+      "max": 0.668
+     },
+     "must_rate": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "min": 1.0,
+      "max": 1.0
+     },
+     "avg_drive_min": {
+      "mean": 90.1,
+      "sd": 1.868,
+      "min": 88,
+      "max": 94
+     },
+     "avg_spots": {
+      "mean": 4.639,
+      "sd": 0.102,
+      "min": 4.45,
+      "max": 4.77
+     },
+     "new_over_cells": {
+      "mean": 0.2,
+      "sd": 0.4,
+      "min": 0,
+      "max": 1
+     }
+    },
+    "users_mean": 82.7,
+    "accepted_mean": 39.3,
+    "secondary_runs": 2
+   },
+   {
+    "accept": 0.7,
+    "runs": 10,
+    "A": {
+     "hit_full_groups": {
+      "mean": 135,
+      "sd": 5.04,
+      "min": 128,
+      "max": 144
+     },
+     "over_cars": {
+      "mean": 224.9,
+      "sd": 19.201,
+      "min": 198,
+      "max": 259
+     },
+     "over_hours": {
+      "mean": 12.3,
+      "sd": 0.812,
+      "min": 11.0,
+      "max": 14.0
+     },
+     "peak_util": {
+      "mean": 2.905,
+      "sd": 0.237,
+      "min": 2.609,
+      "max": 3.31
+     },
+     "comfy_rate": {
+      "mean": 0.502,
+      "sd": 0.035,
+      "min": 0.46,
+      "max": 0.59
+     },
+     "must_rate": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "min": 1.0,
+      "max": 1.0
+     },
+     "avg_drive_min": {
+      "mean": 95.7,
+      "sd": 1.418,
+      "min": 93,
+      "max": 98
+     },
+     "avg_spots": {
+      "mean": 5.048,
+      "sd": 0.092,
+      "min": 4.89,
+      "max": 5.18
+     },
+     "new_over_cells": {
+      "mean": 0,
+      "sd": 0.0,
+      "min": 0,
+      "max": 0
+     }
+    },
+    "B": {
+     "hit_full_groups": {
+      "mean": 83.6,
+      "sd": 7.486,
+      "min": 73,
+      "max": 94
+     },
+     "over_cars": {
+      "mean": 79,
+      "sd": 15.323,
+      "min": 60,
+      "max": 112
+     },
+     "over_hours": {
+      "mean": 8.05,
+      "sd": 0.934,
+      "min": 6.5,
+      "max": 9.5
+     },
+     "peak_util": {
+      "mean": 1.986,
+      "sd": 0.225,
+      "min": 1.792,
+      "max": 2.596
+     },
+     "comfy_rate": {
+      "mean": 0.663,
+      "sd": 0.036,
+      "min": 0.593,
+      "max": 0.73
+     },
+     "must_rate": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "min": 1.0,
+      "max": 1.0
+     },
+     "avg_drive_min": {
+      "mean": 87.2,
+      "sd": 1.778,
+      "min": 84,
+      "max": 91
+     },
+     "avg_spots": {
+      "mean": 4.435,
+      "sd": 0.097,
+      "min": 4.28,
+      "max": 4.57
+     },
+     "new_over_cells": {
+      "mean": 0.2,
+      "sd": 0.4,
+      "min": 0,
+      "max": 1
+     }
+    },
+    "users_mean": 82.7,
+    "accepted_mean": 57.2,
+    "secondary_runs": 2
+   },
+   {
+    "accept": 0.9,
+    "runs": 10,
+    "A": {
+     "hit_full_groups": {
+      "mean": 135,
+      "sd": 5.04,
+      "min": 128,
+      "max": 144
+     },
+     "over_cars": {
+      "mean": 224.9,
+      "sd": 19.201,
+      "min": 198,
+      "max": 259
+     },
+     "over_hours": {
+      "mean": 12.3,
+      "sd": 0.812,
+      "min": 11.0,
+      "max": 14.0
+     },
+     "peak_util": {
+      "mean": 2.905,
+      "sd": 0.237,
+      "min": 2.609,
+      "max": 3.31
+     },
+     "comfy_rate": {
+      "mean": 0.502,
+      "sd": 0.035,
+      "min": 0.46,
+      "max": 0.59
+     },
+     "must_rate": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "min": 1.0,
+      "max": 1.0
+     },
+     "avg_drive_min": {
+      "mean": 95.7,
+      "sd": 1.418,
+      "min": 93,
+      "max": 98
+     },
+     "avg_spots": {
+      "mean": 5.048,
+      "sd": 0.092,
+      "min": 4.89,
+      "max": 5.18
+     },
+     "new_over_cells": {
+      "mean": 0,
+      "sd": 0.0,
+      "min": 0,
+      "max": 0
+     }
+    },
+    "B": {
+     "hit_full_groups": {
+      "mean": 62.7,
+      "sd": 10.696,
+      "min": 42,
+      "max": 76
+     },
+     "over_cars": {
+      "mean": 54.2,
+      "sd": 14.573,
+      "min": 30,
+      "max": 76
+     },
+     "over_hours": {
+      "mean": 6.1,
+      "sd": 1.114,
+      "min": 3.5,
+      "max": 7.5
+     },
+     "peak_util": {
+      "mean": 1.787,
+      "sd": 0.164,
+      "min": 1.613,
+      "max": 2.117
+     },
+     "comfy_rate": {
+      "mean": 0.723,
+      "sd": 0.027,
+      "min": 0.69,
+      "max": 0.77
+     },
+     "must_rate": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "min": 1.0,
+      "max": 1.0
+     },
+     "avg_drive_min": {
+      "mean": 84.8,
+      "sd": 2.135,
+      "min": 82,
+      "max": 89
+     },
+     "avg_spots": {
+      "mean": 4.256,
+      "sd": 0.126,
+      "min": 4.03,
+      "max": 4.44
+     },
+     "new_over_cells": {
+      "mean": 0,
+      "sd": 0.0,
+      "min": 0,
+      "max": 0
+     }
+    },
+    "users_mean": 82.7,
+    "accepted_mean": 72.9,
+    "secondary_runs": 0
+   }
+  ],
+  "土日": [
+   {
+    "accept": 0.1,
+    "runs": 10,
+    "A": {
+     "hit_full_groups": {
+      "mean": 139.6,
+      "sd": 4.363,
+      "min": 133,
+      "max": 147
+     },
+     "over_cars": {
+      "mean": 355.6,
+      "sd": 28.356,
+      "min": 311,
+      "max": 409
+     },
+     "over_hours": {
+      "mean": 16.15,
+      "sd": 1.05,
+      "min": 14.5,
+      "max": 18.0
+     },
+     "peak_util": {
+      "mean": 3.0,
+      "sd": 0.237,
+      "min": 2.688,
+      "max": 3.4
+     },
+     "comfy_rate": {
+      "mean": 0.39,
+      "sd": 0.028,
+      "min": 0.341,
+      "max": 0.441
+     },
+     "must_rate": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "min": 1.0,
+      "max": 1.0
+     },
+     "avg_drive_min": {
+      "mean": 95.7,
+      "sd": 1.418,
+      "min": 93,
+      "max": 98
+     },
+     "avg_spots": {
+      "mean": 5.048,
+      "sd": 0.092,
+      "min": 4.89,
+      "max": 5.18
+     },
+     "new_over_cells": {
+      "mean": 0,
+      "sd": 0.0,
+      "min": 0,
+      "max": 0
+     }
+    },
+    "B": {
+     "hit_full_groups": {
+      "mean": 132.6,
+      "sd": 5.444,
+      "min": 127,
+      "max": 141
+     },
+     "over_cars": {
+      "mean": 323.2,
+      "sd": 27.382,
+      "min": 284,
+      "max": 367
+     },
+     "over_hours": {
+      "mean": 15.75,
+      "sd": 1.124,
+      "min": 14.5,
+      "max": 18.0
+     },
+     "peak_util": {
+      "mean": 2.889,
+      "sd": 0.217,
+      "min": 2.608,
+      "max": 3.283
+     },
+     "comfy_rate": {
+      "mean": 0.41,
+      "sd": 0.029,
+      "min": 0.357,
+      "max": 0.458
+     },
+     "must_rate": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "min": 1.0,
+      "max": 1.0
+     },
+     "avg_drive_min": {
+      "mean": 94.4,
+      "sd": 1.281,
+      "min": 92,
+      "max": 96
+     },
+     "avg_spots": {
+      "mean": 4.949,
+      "sd": 0.097,
+      "min": 4.78,
+      "max": 5.09
+     },
+     "new_over_cells": {
+      "mean": 0.1,
+      "sd": 0.3,
+      "min": 0,
+      "max": 1
+     }
+    },
+    "users_mean": 82.7,
+    "accepted_mean": 8.3,
+    "secondary_runs": 1
+   },
+   {
+    "accept": 0.3,
+    "runs": 10,
+    "A": {
+     "hit_full_groups": {
+      "mean": 139.6,
+      "sd": 4.363,
+      "min": 133,
+      "max": 147
+     },
+     "over_cars": {
+      "mean": 355.6,
+      "sd": 28.356,
+      "min": 311,
+      "max": 409
+     },
+     "over_hours": {
+      "mean": 16.15,
+      "sd": 1.05,
+      "min": 14.5,
+      "max": 18.0
+     },
+     "peak_util": {
+      "mean": 3.0,
+      "sd": 0.237,
+      "min": 2.688,
+      "max": 3.4
+     },
+     "comfy_rate": {
+      "mean": 0.39,
+      "sd": 0.028,
+      "min": 0.341,
+      "max": 0.441
+     },
+     "must_rate": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "min": 1.0,
+      "max": 1.0
+     },
+     "avg_drive_min": {
+      "mean": 95.7,
+      "sd": 1.418,
+      "min": 93,
+      "max": 98
+     },
+     "avg_spots": {
+      "mean": 5.048,
+      "sd": 0.092,
+      "min": 4.89,
+      "max": 5.18
+     },
+     "new_over_cells": {
+      "mean": 0,
+      "sd": 0.0,
+      "min": 0,
+      "max": 0
+     }
+    },
+    "B": {
+     "hit_full_groups": {
+      "mean": 121.1,
+      "sd": 6.139,
+      "min": 113,
+      "max": 130
+     },
+     "over_cars": {
+      "mean": 267.6,
+      "sd": 30.748,
+      "min": 227,
+      "max": 319
+     },
+     "over_hours": {
+      "mean": 15.1,
+      "sd": 1.338,
+      "min": 13.0,
+      "max": 17.0
+     },
+     "peak_util": {
+      "mean": 2.673,
+      "sd": 0.222,
+      "min": 2.322,
+      "max": 3.068
+     },
+     "comfy_rate": {
+      "mean": 0.438,
+      "sd": 0.028,
+      "min": 0.403,
+      "max": 0.498
+     },
+     "must_rate": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "min": 1.0,
+      "max": 1.0
+     },
+     "avg_drive_min": {
+      "mean": 92.1,
+      "sd": 1.921,
+      "min": 89,
+      "max": 95
+     },
+     "avg_spots": {
+      "mean": 4.747,
+      "sd": 0.1,
+      "min": 4.57,
+      "max": 4.87
+     },
+     "new_over_cells": {
+      "mean": 0.3,
+      "sd": 0.458,
+      "min": 0,
+      "max": 1
+     }
+    },
+    "users_mean": 82.7,
+    "accepted_mean": 23.2,
+    "secondary_runs": 3
+   },
+   {
+    "accept": 0.5,
+    "runs": 10,
+    "A": {
+     "hit_full_groups": {
+      "mean": 139.6,
+      "sd": 4.363,
+      "min": 133,
+      "max": 147
+     },
+     "over_cars": {
+      "mean": 355.6,
+      "sd": 28.356,
+      "min": 311,
+      "max": 409
+     },
+     "over_hours": {
+      "mean": 16.15,
+      "sd": 1.05,
+      "min": 14.5,
+      "max": 18.0
+     },
+     "peak_util": {
+      "mean": 3.0,
+      "sd": 0.237,
+      "min": 2.688,
+      "max": 3.4
+     },
+     "comfy_rate": {
+      "mean": 0.39,
+      "sd": 0.028,
+      "min": 0.341,
+      "max": 0.441
+     },
+     "must_rate": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "min": 1.0,
+      "max": 1.0
+     },
+     "avg_drive_min": {
+      "mean": 95.7,
+      "sd": 1.418,
+      "min": 93,
+      "max": 98
+     },
+     "avg_spots": {
+      "mean": 5.048,
+      "sd": 0.092,
+      "min": 4.89,
+      "max": 5.18
+     },
+     "new_over_cells": {
+      "mean": 0,
+      "sd": 0.0,
+      "min": 0,
+      "max": 0
+     }
+    },
+    "B": {
+     "hit_full_groups": {
+      "mean": 109.1,
+      "sd": 6.833,
+      "min": 98,
+      "max": 120
+     },
+     "over_cars": {
+      "mean": 221.3,
+      "sd": 27.878,
+      "min": 178,
+      "max": 267
+     },
+     "over_hours": {
+      "mean": 13.85,
+      "sd": 1.397,
+      "min": 11.0,
+      "max": 16.5
+     },
+     "peak_util": {
+      "mean": 2.397,
+      "sd": 0.237,
+      "min": 2.084,
+      "max": 2.854
+     },
+     "comfy_rate": {
+      "mean": 0.475,
+      "sd": 0.039,
+      "min": 0.417,
+      "max": 0.54
+     },
+     "must_rate": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "min": 1.0,
+      "max": 1.0
+     },
+     "avg_drive_min": {
+      "mean": 89.6,
+      "sd": 2.154,
+      "min": 86,
+      "max": 94
+     },
+     "avg_spots": {
+      "mean": 4.558,
+      "sd": 0.107,
+      "min": 4.29,
+      "max": 4.66
+     },
+     "new_over_cells": {
+      "mean": 0.2,
+      "sd": 0.4,
+      "min": 0,
+      "max": 1
+     }
+    },
+    "users_mean": 82.7,
+    "accepted_mean": 38.4,
+    "secondary_runs": 2
+   },
+   {
+    "accept": 0.7,
+    "runs": 10,
+    "A": {
+     "hit_full_groups": {
+      "mean": 139.6,
+      "sd": 4.363,
+      "min": 133,
+      "max": 147
+     },
+     "over_cars": {
+      "mean": 355.6,
+      "sd": 28.356,
+      "min": 311,
+      "max": 409
+     },
+     "over_hours": {
+      "mean": 16.15,
+      "sd": 1.05,
+      "min": 14.5,
+      "max": 18.0
+     },
+     "peak_util": {
+      "mean": 3.0,
+      "sd": 0.237,
+      "min": 2.688,
+      "max": 3.4
+     },
+     "comfy_rate": {
+      "mean": 0.39,
+      "sd": 0.028,
+      "min": 0.341,
+      "max": 0.441
+     },
+     "must_rate": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "min": 1.0,
+      "max": 1.0
+     },
+     "avg_drive_min": {
+      "mean": 95.7,
+      "sd": 1.418,
+      "min": 93,
+      "max": 98
+     },
+     "avg_spots": {
+      "mean": 5.048,
+      "sd": 0.092,
+      "min": 4.89,
+      "max": 5.18
+     },
+     "new_over_cells": {
+      "mean": 0,
+      "sd": 0.0,
+      "min": 0,
+      "max": 0
+     }
+    },
+    "B": {
+     "hit_full_groups": {
+      "mean": 95.6,
+      "sd": 6.086,
+      "min": 88,
+      "max": 107
+     },
+     "over_cars": {
+      "mean": 165.6,
+      "sd": 25.555,
+      "min": 125,
+      "max": 207
+     },
+     "over_hours": {
+      "mean": 12.4,
+      "sd": 1.428,
+      "min": 10.5,
+      "max": 14.5
+     },
+     "peak_util": {
+      "mean": 2.113,
+      "sd": 0.235,
+      "min": 1.903,
+      "max": 2.568
+     },
+     "comfy_rate": {
+      "mean": 0.53,
+      "sd": 0.045,
+      "min": 0.46,
+      "max": 0.594
+     },
+     "must_rate": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "min": 1.0,
+      "max": 1.0
+     },
+     "avg_drive_min": {
+      "mean": 86,
+      "sd": 2.145,
+      "min": 83,
+      "max": 90
+     },
+     "avg_spots": {
+      "mean": 4.295,
+      "sd": 0.104,
+      "min": 4.08,
+      "max": 4.41
+     },
+     "new_over_cells": {
+      "mean": 0.2,
+      "sd": 0.4,
+      "min": 0,
+      "max": 1
+     }
+    },
+    "users_mean": 82.7,
+    "accepted_mean": 55.7,
+    "secondary_runs": 2
+   },
+   {
+    "accept": 0.9,
+    "runs": 10,
+    "A": {
+     "hit_full_groups": {
+      "mean": 139.6,
+      "sd": 4.363,
+      "min": 133,
+      "max": 147
+     },
+     "over_cars": {
+      "mean": 355.6,
+      "sd": 28.356,
+      "min": 311,
+      "max": 409
+     },
+     "over_hours": {
+      "mean": 16.15,
+      "sd": 1.05,
+      "min": 14.5,
+      "max": 18.0
+     },
+     "peak_util": {
+      "mean": 3.0,
+      "sd": 0.237,
+      "min": 2.688,
+      "max": 3.4
+     },
+     "comfy_rate": {
+      "mean": 0.39,
+      "sd": 0.028,
+      "min": 0.341,
+      "max": 0.441
+     },
+     "must_rate": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "min": 1.0,
+      "max": 1.0
+     },
+     "avg_drive_min": {
+      "mean": 95.7,
+      "sd": 1.418,
+      "min": 93,
+      "max": 98
+     },
+     "avg_spots": {
+      "mean": 5.048,
+      "sd": 0.092,
+      "min": 4.89,
+      "max": 5.18
+     },
+     "new_over_cells": {
+      "mean": 0,
+      "sd": 0.0,
+      "min": 0,
+      "max": 0
+     }
+    },
+    "B": {
+     "hit_full_groups": {
+      "mean": 82.8,
+      "sd": 6.69,
+      "min": 70,
+      "max": 92
+     },
+     "over_cars": {
+      "mean": 123.9,
+      "sd": 28.318,
+      "min": 78,
+      "max": 170
+     },
+     "over_hours": {
+      "mean": 11.0,
+      "sd": 1.517,
+      "min": 7.5,
+      "max": 13.0
+     },
+     "peak_util": {
+      "mean": 1.882,
+      "sd": 0.202,
+      "min": 1.636,
+      "max": 2.354
+     },
+     "comfy_rate": {
+      "mean": 0.596,
+      "sd": 0.046,
+      "min": 0.528,
+      "max": 0.689
+     },
+     "must_rate": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "min": 1.0,
+      "max": 1.0
+     },
+     "avg_drive_min": {
+      "mean": 83.1,
+      "sd": 2.385,
+      "min": 80,
+      "max": 88
+     },
+     "avg_spots": {
+      "mean": 4.062,
+      "sd": 0.157,
+      "min": 3.71,
+      "max": 4.24
+     },
+     "new_over_cells": {
+      "mean": 0,
+      "sd": 0.0,
+      "min": 0,
+      "max": 0
+     }
+    },
+    "users_mean": 82.7,
+    "accepted_mean": 70.3,
+    "secondary_runs": 0
+   }
+  ]
+ },
+ "secondary": {
+  "平日": {
+   "runs_with_secondary": 25,
+   "runs_total": 170,
+   "cells_by_spot": {
+    "ケンとメリー": 21,
+    "北西の丘": 3,
+    "拓真館": 1,
+    "白金温泉": 2
+   },
+   "events": [
+    {
+     "spot": "ケンとメリー",
+     "time": "09:30",
+     "B_util": 1.008,
+     "A_util": 0.958,
+     "seed": 4,
+     "adoption": 0.1,
+     "accept": 0.3,
+     "noise": 0.15
+    },
+    {
+     "spot": "ケンとメリー",
+     "time": "14:00",
+     "B_util": 1.025,
+     "A_util": 0.975,
+     "seed": 1,
+     "adoption": 0.1,
+     "accept": 0.5,
+     "noise": 0.15
+    },
+    {
+     "spot": "北西の丘",
+     "time": "10:30",
+     "B_util": 1.0,
+     "A_util": 0.983,
+     "seed": 3,
+     "adoption": 0.1,
+     "accept": 0.5,
+     "noise": 0.15
+    },
+    {
+     "spot": "ケンとメリー",
+     "time": "09:30",
+     "B_util": 1.008,
+     "A_util": 0.958,
+     "seed": 4,
+     "adoption": 0.1,
+     "accept": 0.5,
+     "noise": 0.15
+    },
+    {
+     "spot": "ケンとメリー",
+     "time": "14:00",
+     "B_util": 1.025,
+     "A_util": 0.975,
+     "seed": 1,
+     "adoption": 0.1,
+     "accept": 0.7,
+     "noise": 0.15
+    },
+    {
+     "spot": "北西の丘",
+     "time": "10:30",
+     "B_util": 1.0,
+     "A_util": 0.983,
+     "seed": 3,
+     "adoption": 0.1,
+     "accept": 0.7,
+     "noise": 0.15
+    },
+    {
+     "spot": "ケンとメリー",
+     "time": "09:30",
+     "B_util": 1.008,
+     "A_util": 0.958,
+     "seed": 4,
+     "adoption": 0.1,
+     "accept": 0.7,
+     "noise": 0.15
+    },
+    {
+     "spot": "ケンとメリー",
+     "time": "09:30",
+     "B_util": 1.046,
+     "A_util": 0.946,
+     "seed": 8,
+     "adoption": 0.3,
+     "accept": 0.3,
+     "noise": 0.15
+    },
+    {
+     "spot": "北西の丘",
+     "time": "10:30",
+     "B_util": 1.0,
+     "A_util": 0.983,
+     "seed": 3,
+     "adoption": 0.3,
+     "accept": 0.5,
+     "noise": 0.15
+    },
+    {
+     "spot": "ケンとメリー",
+     "time": "09:30",
+     "B_util": 1.046,
+     "A_util": 0.946,
+     "seed": 8,
+     "adoption": 0.3,
+     "accept": 0.5,
+     "noise": 0.15
+    },
+    {
+     "spot": "ケンとメリー",
+     "time": "09:30",
+     "B_util": 1.046,
+     "A_util": 0.946,
+     "seed": 8,
+     "adoption": 0.3,
+     "accept": 0.7,
+     "noise": 0.15
+    },
+    {
+     "spot": "ケンとメリー",
+     "time": "15:00",
+     "B_util": 1.043,
+     "A_util": 0.793,
+     "seed": 5,
+     "adoption": 0.5,
+     "accept": 0.5,
+     "noise": 0.15
+    },
+    {
+     "spot": "ケンとメリー",
+     "time": "09:30",
+     "B_util": 1.046,
+     "A_util": 0.946,
+     "seed": 8,
+     "adoption": 0.5,
+     "accept": 0.5,
+     "noise": 0.15
+    },
+    {
+     "spot": "ケンとメリー",
+     "time": "15:00",
+     "B_util": 1.043,
+     "A_util": 0.793,
+     "seed": 5,
+     "adoption": 0.5,
+     "accept": 0.7,
+     "noise": 0.15
+    },
+    {
+     "spot": "ケンとメリー",
+     "time": "15:30",
+     "B_util": 1.036,
+     "A_util": 0.786,
+     "seed": 9,
+     "adoption": 0.5,
+     "accept": 0.7,
+     "noise": 0.15
+    },
+    {
+     "spot": "ケンとメリー",
+     "time": "09:30",
+     "B_util": 1.047,
+     "A_util": 0.947,
+     "seed": 8,
+     "adoption": 0.5,
+     "accept": null,
+     "noise": 0.0
+    },
+    {
+     "spot": "ケンとメリー",
+     "time": "09:30",
+     "B_util": 1.046,
+     "A_util": 0.946,
+     "seed": 8,
+     "adoption": 0.5,
+     "accept": null,
+     "noise": 0.15
+    },
+    {
+     "spot": "ケンとメリー",
+     "time": "15:00",
+     "B_util": 1.011,
+     "A_util": 0.811,
+     "seed": 5,
+     "adoption": 0.5,
+     "accept": null,
+     "noise": 0.3
+    },
+    {
+     "spot": "拓真館",
+     "time": "10:00",
+     "B_util": 1.02,
+     "A_util": 0.948,
+     "seed": 5,
+     "adoption": 0.5,
+     "accept": null,
+     "noise": 0.3
+    },
+    {
+     "spot": "ケンとメリー",
+     "time": "09:30",
+     "B_util": 1.046,
+     "A_util": 0.946,
+     "seed": 8,
+     "adoption": 0.5,
+     "accept": null,
+     "noise": 0.3
+    },
+    {
+     "spot": "ケンとメリー",
+     "time": "14:00",
+     "B_util": 1.025,
+     "A_util": 0.975,
+     "seed": 1,
+     "adoption": 0.7,
+     "accept": 0.3,
+     "noise": 0.15
+    },
+    {
+     "spot": "ケンとメリー",
+     "time": "14:30",
+     "B_util": 1.026,
+     "A_util": 0.876,
+     "seed": 1,
+     "adoption": 0.7,
+     "accept": 0.3,
+     "noise": 0.15
+    },
+    {
+     "spot": "ケンとメリー",
+     "time": "09:30",
+     "B_util": 1.096,
+     "A_util": 0.946,
+     "seed": 8,
+     "adoption": 0.7,
+     "accept": 0.3,
+     "noise": 0.15
+    },
+    {
+     "spot": "白金温泉",
+     "time": "12:00",
+     "B_util": 1.017,
+     "A_util": 0.834,
+     "seed": 0,
+     "adoption": 0.7,
+     "accept": 0.5,
+     "noise": 0.15
+    },
+    {
+     "spot": "白金温泉",
+     "time": "12:30",
+     "B_util": 1.016,
+     "A_util": 0.816,
+     "seed": 2,
+     "adoption": 0.7,
+     "accept": 0.5,
+     "noise": 0.15
+    },
+    {
+     "spot": "ケンとメリー",
+     "time": "09:30",
+     "B_util": 1.246,
+     "A_util": 0.946,
+     "seed": 8,
+     "adoption": 0.7,
+     "accept": 0.5,
+     "noise": 0.15
+    },
+    {
+     "spot": "ケンとメリー",
+     "time": "09:30",
+     "B_util": 1.146,
+     "A_util": 0.946,
+     "seed": 8,
+     "adoption": 0.7,
+     "accept": 0.7,
+     "noise": 0.15
+    }
+   ]
+  },
+  "土日": {
+   "runs_with_secondary": 23,
+   "runs_total": 170,
+   "cells_by_spot": {
+    "ケンとメリー": 16,
+    "拓真館": 5,
+    "白金温泉": 3
+   },
+   "events": [
+    {
+     "spot": "ケンとメリー",
+     "time": "14:30",
+     "B_util": 1.021,
+     "A_util": 0.971,
+     "seed": 1,
+     "adoption": 0.1,
+     "accept": 0.3,
+     "noise": 0.15
+    },
+    {
+     "spot": "ケンとメリー",
+     "time": "14:30",
+     "B_util": 1.021,
+     "A_util": 0.971,
+     "seed": 1,
+     "adoption": 0.1,
+     "accept": 0.5,
+     "noise": 0.15
+    },
+    {
+     "spot": "拓真館",
+     "time": "10:00",
+     "B_util": 1.056,
+     "A_util": 0.984,
+     "seed": 5,
+     "adoption": 0.1,
+     "accept": 0.7,
+     "noise": 0.15
+    },
+    {
+     "spot": "拓真館",
+     "time": "10:00",
+     "B_util": 1.056,
+     "A_util": 0.984,
+     "seed": 5,
+     "adoption": 0.3,
+     "accept": 0.3,
+     "noise": 0.15
+    },
+    {
+     "spot": "拓真館",
+     "time": "10:00",
+     "B_util": 1.056,
+     "A_util": 0.984,
+     "seed": 5,
+     "adoption": 0.3,
+     "accept": 0.5,
+     "noise": 0.15
+    },
+    {
+     "spot": "拓真館",
+     "time": "10:00",
+     "B_util": 1.056,
+     "A_util": 0.984,
+     "seed": 5,
+     "adoption": 0.3,
+     "accept": 0.7,
+     "noise": 0.15
+    },
+    {
+     "spot": "拓真館",
+     "time": "10:00",
+     "B_util": 1.056,
+     "A_util": 0.984,
+     "seed": 5,
+     "adoption": 0.5,
+     "accept": 0.1,
+     "noise": 0.15
+    },
+    {
+     "spot": "ケンとメリー",
+     "time": "14:30",
+     "B_util": 1.021,
+     "A_util": 0.971,
+     "seed": 1,
+     "adoption": 0.5,
+     "accept": 0.3,
+     "noise": 0.15
+    },
+    {
+     "spot": "ケンとメリー",
+     "time": "15:00",
+     "B_util": 1.071,
+     "A_util": 0.871,
+     "seed": 5,
+     "adoption": 0.5,
+     "accept": 0.3,
+     "noise": 0.15
+    },
+    {
+     "spot": "ケンとメリー",
+     "time": "15:30",
+     "B_util": 1.003,
+     "A_util": 0.853,
+     "seed": 9,
+     "adoption": 0.5,
+     "accept": 0.3,
+     "noise": 0.15
+    },
+    {
+     "spot": "ケンとメリー",
+     "time": "15:00",
+     "B_util": 1.071,
+     "A_util": 0.871,
+     "seed": 5,
+     "adoption": 0.5,
+     "accept": 0.5,
+     "noise": 0.15
+    },
+    {
+     "spot": "ケンとメリー",
+     "time": "15:30",
+     "B_util": 1.003,
+     "A_util": 0.853,
+     "seed": 9,
+     "adoption": 0.5,
+     "accept": 0.5,
+     "noise": 0.15
+    },
+    {
+     "spot": "ケンとメリー",
+     "time": "15:00",
+     "B_util": 1.021,
+     "A_util": 0.871,
+     "seed": 5,
+     "adoption": 0.5,
+     "accept": 0.7,
+     "noise": 0.15
+    },
+    {
+     "spot": "ケンとメリー",
+     "time": "15:30",
+     "B_util": 1.053,
+     "A_util": 0.853,
+     "seed": 9,
+     "adoption": 0.5,
+     "accept": 0.7,
+     "noise": 0.15
+    },
+    {
+     "spot": "ケンとメリー",
+     "time": "15:00",
+     "B_util": 1.0,
+     "A_util": 0.85,
+     "seed": 5,
+     "adoption": 0.5,
+     "accept": null,
+     "noise": 0.0
+    },
+    {
+     "spot": "ケンとメリー",
+     "time": "15:00",
+     "B_util": 1.021,
+     "A_util": 0.871,
+     "seed": 5,
+     "adoption": 0.5,
+     "accept": null,
+     "noise": 0.15
+    },
+    {
+     "spot": "ケンとメリー",
+     "time": "15:00",
+     "B_util": 1.043,
+     "A_util": 0.893,
+     "seed": 5,
+     "adoption": 0.5,
+     "accept": null,
+     "noise": 0.3
+    },
+    {
+     "spot": "白金温泉",
+     "time": "12:00",
+     "B_util": 1.02,
+     "A_util": 0.904,
+     "seed": 0,
+     "adoption": 0.7,
+     "accept": 0.3,
+     "noise": 0.15
+    },
+    {
+     "spot": "白金温泉",
+     "time": "12:30",
+     "B_util": 1.033,
+     "A_util": 0.949,
+     "seed": 0,
+     "adoption": 0.7,
+     "accept": 0.3,
+     "noise": 0.15
+    },
+    {
+     "spot": "ケンとメリー",
+     "time": "14:30",
+     "B_util": 1.021,
+     "A_util": 0.971,
+     "seed": 1,
+     "adoption": 0.7,
+     "accept": 0.3,
+     "noise": 0.15
+    },
+    {
+     "spot": "白金温泉",
+     "time": "12:30",
+     "B_util": 1.063,
+     "A_util": 0.896,
+     "seed": 2,
+     "adoption": 0.7,
+     "accept": 0.3,
+     "noise": 0.15
+    },
+    {
+     "spot": "ケンとメリー",
+     "time": "15:00",
+     "B_util": 1.021,
+     "A_util": 0.871,
+     "seed": 5,
+     "adoption": 0.7,
+     "accept": 0.3,
+     "noise": 0.15
+    },
+    {
+     "spot": "ケンとメリー",
+     "time": "15:00",
+     "B_util": 1.071,
+     "A_util": 0.871,
+     "seed": 5,
+     "adoption": 0.7,
+     "accept": 0.5,
+     "noise": 0.15
+    },
+    {
+     "spot": "ケンとメリー",
+     "time": "15:00",
+     "B_util": 1.021,
+     "A_util": 0.871,
+     "seed": 5,
+     "adoption": 0.7,
+     "accept": 0.7,
+     "noise": 0.15
+    }
+   ]
+  }
+ },
+ "heat": {
+  "平日": {
+   "A": {
+    "青い池": [
+     0.142,
+     0.28,
+     0.445,
+     0.556,
+     0.759,
+     0.915,
+     0.984,
+     0.938,
+     0.724,
+     0.691,
+     0.817,
+     0.665,
+     0.621,
+     0.415,
+     0.378,
+     0.329,
+     0.215,
+     0.202,
+     0.168,
+     0.129
+    ],
+    "白ひげの滝": [
+     0.128,
+     0.239,
+     0.386,
+     0.522,
+     0.77,
+     0.966,
+     1.076,
+     1.292,
+     1.12,
+     1.197,
+     1.155,
+     1.182,
+     0.849,
+     0.615,
+     0.378,
+     0.315,
+     0.291,
+     0.169,
+     0.146,
+     0.127
+    ],
+    "白金温泉": [
+     0.072,
+     0.097,
+     0.105,
+     0.182,
+     0.323,
+     0.413,
+     0.63,
+     0.764,
+     0.834,
+     0.874,
+     0.704,
+     0.626,
+     0.666,
+     0.621,
+     0.555,
+     0.508,
+     0.366,
+     0.346,
+     0.381,
+     0.341
+    ],
+    "白金ビルケ": [
+     0.115,
+     0.205,
+     0.31,
+     0.443,
+     0.544,
+     0.665,
+     0.752,
+     0.775,
+     0.676,
+     0.587,
+     0.541,
+     0.431,
+     0.362,
+     0.382,
+     0.343,
+     0.247,
+     0.182,
+     0.128,
+     0.12,
+     0.137
+    ],
+    "望岳台": [
+     0.249,
+     0.293,
+     0.377,
+     0.349,
+     0.457,
+     0.637,
+     0.654,
+     0.671,
+     0.789,
+     0.694,
+     0.587,
+     0.533,
+     0.63,
+     0.57,
+     0.406,
+     0.226,
+     0.197,
+     0.136,
+     0.081,
+     0.078
+    ],
+    "ケンとメリー": [
+     0.138,
+     0.431,
+     0.823,
+     0.802,
+     1.46,
+     1.35,
+     1.318,
+     1.515,
+     1.04,
+     1.369,
+     1.319,
+     1.433,
+     1.251,
+     0.963,
+     0.589,
+     0.708,
+     0.51,
+     0.494,
+     0.363,
+     0.164
+    ],
+    "北西の丘": [
+     0.138,
+     0.277,
+     0.476,
+     0.506,
+     0.553,
+     0.727,
+     0.904,
+     0.881,
+     0.886,
+     0.772,
+     0.742,
+     0.663,
+     0.64,
+     0.59,
+     0.432,
+     0.361,
+     0.299,
+     0.247,
+     0.183,
+     0.172
+    ],
+    "拓真館": [
+     0.118,
+     0.145,
+     0.267,
+     0.52,
+     0.915,
+     0.851,
+     1.055,
+     1.714,
+     2.089,
+     3.178,
+     3.13,
+     2.019,
+     1.462,
+     0.816,
+     0.745,
+     0.61,
+     0.495,
+     0.41,
+     0.094,
+     0.1
+    ]
+   },
+   "B": {
+    "青い池": [
+     0.142,
+     0.28,
+     0.435,
+     0.524,
+     0.699,
+     0.838,
+     0.889,
+     0.874,
+     0.697,
+     0.668,
+     0.798,
+     0.67,
+     0.644,
+     0.51,
+     0.437,
+     0.343,
+     0.224,
+     0.211,
+     0.173,
+     0.129
+    ],
+    "白ひげの滝": [
+     0.128,
+     0.239,
+     0.411,
+     0.497,
+     0.57,
+     0.816,
+     0.876,
+     0.917,
+     0.82,
+     0.972,
+     0.905,
+     0.907,
+     0.949,
+     0.69,
+     0.578,
+     0.415,
+     0.341,
+     0.194,
+     0.146,
+     0.127
+    ],
+    "白金温泉": [
+     0.072,
+     0.097,
+     0.105,
+     0.198,
+     0.357,
+     0.496,
+     0.714,
+     0.781,
+     0.867,
+     0.841,
+     0.721,
+     0.659,
+     0.666,
+     0.621,
+     0.522,
+     0.492,
+     0.366,
+     0.346,
+     0.381,
+     0.341
+    ],
+    "白金ビルケ": [
+     0.115,
+     0.205,
+     0.31,
+     0.468,
+     0.557,
+     0.627,
+     0.702,
+     0.75,
+     0.676,
+     0.587,
+     0.516,
+     0.556,
+     0.537,
+     0.432,
+     0.381,
+     0.259,
+     0.194,
+     0.141,
+     0.12,
+     0.137
+    ],
+    "望岳台": [
+     0.249,
+     0.293,
+     0.377,
+     0.389,
+     0.517,
+     0.717,
+     0.774,
+     0.691,
+     0.749,
+     0.734,
+     0.627,
+     0.493,
+     0.47,
+     0.45,
+     0.406,
+     0.246,
+     0.157,
+     0.096,
+     0.081,
+     0.078
+    ],
+    "ケンとメリー": [
+     0.138,
+     0.481,
+     0.873,
+     0.752,
+     1.21,
+     1.15,
+     1.118,
+     1.365,
+     0.89,
+     0.869,
+     0.919,
+     1.183,
+     0.851,
+     0.713,
+     0.689,
+     0.758,
+     0.66,
+     0.544,
+     0.313,
+     0.164
+    ],
+    "北西の丘": [
+     0.138,
+     0.277,
+     0.509,
+     0.589,
+     0.586,
+     0.711,
+     0.837,
+     0.797,
+     0.819,
+     0.772,
+     0.642,
+     0.58,
+     0.64,
+     0.557,
+     0.398,
+     0.328,
+     0.333,
+     0.281,
+     0.183,
+     0.172
+    ],
+    "拓真館": [
+     0.118,
+     0.145,
+     0.267,
+     0.52,
+     0.701,
+     0.637,
+     0.984,
+     1.285,
+     1.16,
+     2.107,
+     2.13,
+     1.019,
+     0.748,
+     0.53,
+     0.674,
+     0.61,
+     0.495,
+     0.41,
+     0.094,
+     0.1
+    ]
+   },
+   "slots": [
+    "08:00",
+    "08:30",
+    "09:00",
+    "09:30",
+    "10:00",
+    "10:30",
+    "11:00",
+    "11:30",
+    "12:00",
+    "12:30",
+    "13:00",
+    "13:30",
+    "14:00",
+    "14:30",
+    "15:00",
+    "15:30",
+    "16:00",
+    "16:30",
+    "17:00",
+    "17:30"
+   ]
+  },
+  "土日": {
+   "A": {
+    "青い池": [
+     0.17,
+     0.335,
+     0.523,
+     0.648,
+     0.88,
+     1.054,
+     1.141,
+     1.101,
+     0.852,
+     0.81,
+     0.959,
+     0.781,
+     0.734,
+     0.491,
+     0.452,
+     0.393,
+     0.258,
+     0.242,
+     0.202,
+     0.155
+    ],
+    "白ひげの滝": [
+     0.153,
+     0.287,
+     0.463,
+     0.612,
+     0.874,
+     1.094,
+     1.196,
+     1.42,
+     1.254,
+     1.326,
+     1.266,
+     1.283,
+     0.938,
+     0.698,
+     0.444,
+     0.363,
+     0.339,
+     0.203,
+     0.175,
+     0.152
+    ],
+    "白金温泉": [
+     0.086,
+     0.116,
+     0.126,
+     0.211,
+     0.365,
+     0.462,
+     0.69,
+     0.82,
+     0.904,
+     0.949,
+     0.778,
+     0.714,
+     0.769,
+     0.729,
+     0.653,
+     0.603,
+     0.439,
+     0.415,
+     0.457,
+     0.409
+    ],
+    "白金ビルケ": [
+     0.138,
+     0.247,
+     0.372,
+     0.527,
+     0.638,
+     0.775,
+     0.872,
+     0.905,
+     0.794,
+     0.695,
+     0.644,
+     0.512,
+     0.435,
+     0.458,
+     0.412,
+     0.296,
+     0.218,
+     0.154,
+     0.144,
+     0.165
+    ],
+    "望岳台": [
+     0.298,
+     0.352,
+     0.452,
+     0.419,
+     0.536,
+     0.725,
+     0.728,
+     0.737,
+     0.846,
+     0.753,
+     0.648,
+     0.576,
+     0.679,
+     0.616,
+     0.448,
+     0.259,
+     0.224,
+     0.155,
+     0.098,
+     0.094
+    ],
+    "ケンとメリー": [
+     0.166,
+     0.487,
+     0.898,
+     0.893,
+     1.582,
+     1.49,
+     1.461,
+     1.658,
+     1.188,
+     1.513,
+     1.452,
+     1.55,
+     1.341,
+     1.046,
+     0.656,
+     0.769,
+     0.562,
+     0.533,
+     0.396,
+     0.197
+    ],
+    "北西の丘": [
+     0.165,
+     0.329,
+     0.547,
+     0.587,
+     0.65,
+     0.839,
+     1.054,
+     1.01,
+     1.006,
+     0.906,
+     0.857,
+     0.759,
+     0.728,
+     0.675,
+     0.495,
+     0.413,
+     0.346,
+     0.28,
+     0.209,
+     0.2
+    ],
+    "拓真館": [
+     0.142,
+     0.174,
+     0.321,
+     0.595,
+     0.998,
+     0.936,
+     1.166,
+     1.828,
+     2.192,
+     3.271,
+     3.213,
+     2.094,
+     1.526,
+     0.879,
+     0.794,
+     0.647,
+     0.522,
+     0.435,
+     0.113,
+     0.12
+    ]
+   },
+   "B": {
+    "青い池": [
+     0.17,
+     0.335,
+     0.514,
+     0.616,
+     0.817,
+     0.981,
+     1.059,
+     1.042,
+     0.825,
+     0.778,
+     0.941,
+     0.776,
+     0.757,
+     0.518,
+     0.552,
+     0.47,
+     0.267,
+     0.247,
+     0.202,
+     0.155
+    ],
+    "白ひげの滝": [
+     0.153,
+     0.287,
+     0.488,
+     0.537,
+     0.674,
+     0.919,
+     0.971,
+     1.07,
+     0.979,
+     1.101,
+     1.016,
+     1.008,
+     0.838,
+     0.673,
+     0.569,
+     0.538,
+     0.489,
+     0.228,
+     0.2,
+     0.227
+    ],
+    "白金温泉": [
+     0.086,
+     0.116,
+     0.126,
+     0.278,
+     0.431,
+     0.562,
+     0.773,
+     0.787,
+     0.854,
+     0.849,
+     0.728,
+     0.698,
+     0.769,
+     0.712,
+     0.636,
+     0.586,
+     0.472,
+     0.482,
+     0.524,
+     0.443
+    ],
+    "白金ビルケ": [
+     0.138,
+     0.247,
+     0.372,
+     0.527,
+     0.613,
+     0.725,
+     0.822,
+     0.855,
+     0.769,
+     0.707,
+     0.632,
+     0.487,
+     0.472,
+     0.533,
+     0.45,
+     0.296,
+     0.218,
+     0.154,
+     0.144,
+     0.165
+    ],
+    "望岳台": [
+     0.298,
+     0.352,
+     0.452,
+     0.499,
+     0.656,
+     0.745,
+     0.708,
+     0.717,
+     0.786,
+     0.793,
+     0.728,
+     0.616,
+     0.539,
+     0.476,
+     0.388,
+     0.259,
+     0.224,
+     0.135,
+     0.098,
+     0.094
+    ],
+    "ケンとメリー": [
+     0.166,
+     0.537,
+     0.848,
+     0.893,
+     1.432,
+     1.29,
+     1.261,
+     1.558,
+     1.038,
+     1.013,
+     1.002,
+     1.2,
+     0.891,
+     0.846,
+     0.706,
+     0.869,
+     0.612,
+     0.583,
+     0.396,
+     0.197
+    ],
+    "北西の丘": [
+     0.165,
+     0.329,
+     0.531,
+     0.587,
+     0.667,
+     0.806,
+     0.988,
+     0.927,
+     0.923,
+     0.839,
+     0.724,
+     0.659,
+     0.661,
+     0.591,
+     0.478,
+     0.38,
+     0.346,
+     0.297,
+     0.226,
+     0.217
+    ],
+    "拓真館": [
+     0.142,
+     0.174,
+     0.321,
+     0.595,
+     0.855,
+     0.793,
+     1.095,
+     1.4,
+     1.264,
+     2.056,
+     2.07,
+     1.094,
+     0.811,
+     0.593,
+     0.651,
+     0.575,
+     0.594,
+     0.507,
+     0.113,
+     0.12
+    ]
+   },
+   "slots": [
+    "08:00",
+    "08:30",
+    "09:00",
+    "09:30",
+    "10:00",
+    "10:30",
+    "11:00",
+    "11:30",
+    "12:00",
+    "12:30",
+    "13:00",
+    "13:30",
+    "14:00",
+    "14:30",
+    "15:00",
+    "15:30",
+    "16:00",
+    "16:30",
+    "17:00",
+    "17:30"
+   ]
+  }
+ },
+ "note": "仮データによる試算。現実の混雑緩和を実証したものではない。"
+}

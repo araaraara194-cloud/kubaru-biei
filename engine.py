@@ -63,6 +63,19 @@ class Spot:
     profile: str
     aliases: list
     note: str = ""
+    margin: float = -1.0     # 駐車場ごとの安全の余裕（未設定なら全体の値）
+    profile_weekend: str = ""                              # 土日の混み方（実データがあれば）
+    closed_months: list = field(default_factory=list)      # 閉鎖される月（例 冬季閉鎖）
+    parking_name: str = ""
+    sources: dict = field(default_factory=dict)            # 実データの出典（ない項目は仮の値）
+    parking_status: str = "unverified"                     # available / limited / no_parking / unverified
+    cap_verified: bool = False                             # 駐車台数が実データで確認済みか
+    access_rules: list = field(default_factory=list)       # 季節・時間の車両規制
+    alt_access: str = ""                                   # 車で行けないときの行き方
+    cap_trust: str = "estimated"                           # 台数の信頼度 official / secondary / relayed / conflict / estimated / operator
+    bus_cap: int = 0
+    parking_hours: dict = field(default_factory=dict)
+    shuttle: dict = field(default_factory=dict)
 
 
 class World:
@@ -77,11 +90,12 @@ class World:
         self.n_slots = (self.t1 - self.t0) // self.slot
         self.weekend_mult = d["weekend_multiplier"]
         self.margin = d["safety_margin"]
+        self.min_spare = d.get("min_spare_cars", 0)
         self.reserve = d["reserve_share"]
         self.reserve_release = d["reserve_release_minutes"]
         self.hold_minutes = d["hold_minutes"]
         self.offer_minutes = d["offer_minutes"]
-        self.spots = {s["id"]: Spot(**{k: s.get(k, "") for k in Spot.__dataclass_fields__}) for s in d["spots"]}
+        self.spots = {s["id"]: Spot(**{k: s[k] for k in Spot.__dataclass_fields__ if k in s}) for s in d["spots"]}
         self.places = d["start_places"]
         self.profiles = {k: v for k, v in d["profiles"].items() if not k.startswith("_")}
         self.interest_words = d["interest_words"]
@@ -117,7 +131,7 @@ class World:
     def baseline(self, spot_id: str, day: str, i: int) -> float:
         """ふだんの台数（予測・仮）。プロファイルを時刻で線形補間する。"""
         s = self.spots[spot_id]
-        prof = self.profiles[s.profile]
+        prof = self.profiles[s.profile_weekend if (s.profile_weekend and self.is_weekend(day)) else s.profile]
         t = (self.slot_start(i) + self.slot / 2) / 60
         h = int(t)
         f0, f1 = prof.get(str(h), 0.1), prof.get(str(h + 1), prof.get(str(h), 0.1))
@@ -125,8 +139,88 @@ class World:
         mult = self.weekend_mult if self.is_weekend(day) else 1.0
         return s.cap * s.peak_util * ratio * mult
 
+    def margin_of(self, spot_id: str) -> float:
+        m = self.spots[spot_id].margin
+        return self.margin if m is None or m < 0 else m
+
+    def is_open(self, spot_id: str, day: str) -> bool:
+        return date.fromisoformat(day).month not in (self.spots[spot_id].closed_months or [])
+
+    def car_ok(self, spot_id: str, day: str) -> bool:
+        """車で行って止められるか。駐車場がない場所は「満車」ではなく「車の目的地にしない」"""
+        return self.spots[spot_id].parking_status != "no_parking" and self.is_open(spot_id, day)
+
+    def data_quality(self) -> dict:
+        """どこまで実データで、どこから仮定かを数える。
+        「駐車場があるかどうか」の確認と、「何台止められるか」の確認は別の指標にする。"""
+        labels = self.raw.get("trust_levels", {})
+        rows = []
+        exist_ok, cap_rows = 0, []
+        for s in self.spots.values():
+            src = s.sources or {}
+            exist_confirmed = s.parking_status in ("available", "limited", "no_parking") and bool(src.get("parking_status") or src.get("cap"))
+            exist_ok += exist_confirmed
+            if s.parking_status != "no_parking":
+                cap_rows.append(s)
+            rows.append({"spot": s.id, "name": s.short, "parking_status": s.parking_status,
+                         "parking_exists_confirmed": exist_confirmed,
+                         "cap": s.cap if s.parking_status != "no_parking" else None,
+                         "cap_trust": s.cap_trust if s.parking_status != "no_parking" else "not_applicable",
+                         "trust_label": labels.get(s.cap_trust, s.cap_trust) if s.parking_status != "no_parking" else "駐車場なし（台数は対象外）",
+                         "source": src.get("cap", ""), "stay_source": src.get("stay", "仮の値"),
+                         "profile_source": src.get("profile", "仮の値")})
+        cap_by = {}
+        for s in cap_rows:
+            cap_by[s.cap_trust] = cap_by.get(s.cap_trust, 0) + 1
+        return {
+            "parking_exists": {"confirmed": exist_ok, "total": len(self.spots)},
+            "capacity": {"official_or_operator": sum(1 for s in cap_rows if s.cap_trust in ("official", "operator")),
+                         "secondary": cap_by.get("secondary", 0), "total": len(cap_rows), "by_trust": cap_by},
+            "rows": rows,
+            "note": "駐車台数は、駐車場があるスポットだけが対象。secondary は公式情報を引用した二次情報で、公式ページの直接照合ではない。"
+                    "滞在時間と混む時間の形は、全スポットまだ仮の値。",
+        }
+
+    def restricted_at(self, spot_id: str, day: str, minute: float) -> bool:
+        """その時刻に車で近づけない規制（歩行者専用など）がかかっているか"""
+        for r in self.restrictions(spot_id, day):
+            if r.get("kind", "pedestrian_only") in ("pedestrian_only", "no_vehicle") and hm(r["start"]) <= minute < hm(r["end"]):
+                return True
+        return False
+
+    def parking_open_at(self, spot_id: str, day: str, arrive: float, stay: int) -> bool:
+        """駐車場の利用時間内に、到着から出発まで収まるか（利用時間が未登録なら制限なし）"""
+        hours = self.spots[spot_id].parking_hours or {}
+        if not hours:
+            return True
+        m = date.fromisoformat(day).month
+        for months, rng in hours.items():
+            a, b = [int(x) for x in months.split("-")]
+            if (a <= m <= b) if a <= b else (m >= a or m <= b):
+                o, c = [hm(x) for x in rng.split("-")]
+                return o <= arrive and arrive + stay <= c
+        return True
+
+    def can_park(self, spot_id: str, day: str, arrive: float, stay: int) -> bool:
+        """車で行って止められるか（駐車場の有無・閉鎖・車両規制・駐車場の利用時間を全部見る）"""
+        return (self.car_ok(spot_id, day) and not self.restricted_at(spot_id, day, arrive)
+                and self.parking_open_at(spot_id, day, arrive, stay))
+
+    def restrictions(self, spot_id: str, day: str) -> list:
+        """その日に有効な車両規制"""
+        md = day[5:]
+        out = []
+        for r in self.spots[spot_id].access_rules or []:
+            a, b = r["from"], r["to"]
+            active = (a <= md <= b) if a <= b else (md >= a or md <= b)   # 年をまたぐ期間
+            if active:
+                out.append(r)
+        return out
+
     def limit(self, spot_id: str) -> float:
-        return self.spots[spot_id].cap * (1 - self.margin)
+        # 小さい駐車場は割合の余裕だと数台しか残らないので、最低でも MIN_SPARE 台は空けておく
+        cap = self.spots[spot_id].cap
+        return min(cap * (1 - self.margin_of(spot_id)), cap - self.min_spare)
 
 
 # ------------------------------------------------------------------ 旅行者の希望
@@ -154,6 +248,8 @@ class Wish:
         return "優先枠（絶対に行きたい場所があり、時間を動かせない）" if self.priority else "通常枠（時間か行き先を調整できる）"
 
 
+REST_TAGS = {"休憩", "カフェ", "食事", "買い物"}          # 興味がなくても待ち時間に立ち寄りやすい場所の印
+FILLER_HEADROOM = 0.7                                # 待ち時間の行き先は、この人を足しても利用率70%以下の時だけ使う
 MAX_WAIT = {"low": 30, "mid": 90, "high": 180}       # 1か所あたりの待ち・後ろ倒しの上限（分）
 MUST_WAIT = {"low": 30, "mid": 300, "high": 480}     # 絶対に行きたい場所は、時間をずらしてでも空いている時に入れる
 ACCEPT = {"low": 0.5, "mid": 0.7, "high": 0.85}      # シミュレーションで提案を受け入れる確率
@@ -173,6 +269,7 @@ class Window:
         self.offers: dict = {}        # id -> offer
         self.events: list = []        # ライブ画面用の流れ
         self.baseline_noise: dict = {}  # シミュレーション用（予測と実際のずれ）
+        self.stats: dict = {}         # "day|spot|stage" -> 回数。stage = recommended / selected / confirmed / visited
         self._load()
 
     # ---------------- 保存
@@ -181,6 +278,7 @@ class Window:
             try:
                 d = json.loads(self.state_path.read_text(encoding="utf-8"))
                 self.bookings, self.events = d.get("bookings", {}), d.get("events", [])
+                self.stats = d.get("stats", {})
             except Exception:
                 pass
 
@@ -189,7 +287,7 @@ class Window:
             return
         try:
             self.state_path.parent.mkdir(parents=True, exist_ok=True)
-            self.state_path.write_text(json.dumps({"bookings": self.bookings, "events": self.events[-200:]},
+            self.state_path.write_text(json.dumps({"bookings": self.bookings, "events": self.events[-200:], "stats": self.stats},
                                                   ensure_ascii=False), encoding="utf-8")
         except Exception:
             pass
@@ -198,8 +296,22 @@ class Window:
         self.events.append({"t": now_jst().strftime("%H:%M:%S"), "kind": kind, "text": text, **kw})
         self.events = self.events[-200:]
 
+    def count(self, day: str, spots, stage: str):
+        for sp in set(spots):
+            k = f"{day}|{sp}|{stage}"
+            self.stats[k] = self.stats.get(k, 0) + 1
+
+    def funnel(self, day: str) -> list:
+        """推薦・選択・確定・実訪問を分けて数える（推薦した数＝需要ではない）"""
+        out = []
+        for sid, s in self.w.spots.items():
+            g = lambda st: self.stats.get(f"{day}|{sid}|{st}", 0)
+            out.append({"spot": sid, "name": s.short, "recommended": g("recommended"), "selected": g("selected"),
+                        "confirmed": g("confirmed"), "visited": g("visited")})
+        return out
+
     def reset(self):
-        self.bookings, self.offers, self.events = {}, {}, []
+        self.bookings, self.offers, self.events, self.stats = {}, {}, [], {}
         self.save()
 
     # ---------------- 台数の集計
@@ -241,13 +353,23 @@ class Window:
         kc = self.kubaru_cars(day)
         rows = []
         for sid, s in self.w.spots.items():
+            if s.cap <= 0 or not self.w.is_open(sid, day):
+                continue                              # 駐車場がない場所・閉鎖中の場所は表に入れない（別に返す）
             rows.append({
                 "spot": sid, "name": s.short, "cap": s.cap, "limit": round(self.w.limit(sid)),
+                "cap_verified": s.cap_trust in ("official", "secondary", "operator"), "cap_trust": s.cap_trust,
+                "parking_status": s.parking_status,
                 "cells": [{"slot": fmt(self.w.slot_start(i)), "cars": round(tab[sid][i], 1),
                            "kubaru": int(kc[sid][i]), "util": round(tab[sid][i] / s.cap, 3)}
                           for i in range(self.w.n_slots)],
             })
+        closed_today = [{"spot": sid, "name": s.short, "reason": (s.sources or {}).get("closed_months", "この時期は閉鎖")}
+                        for sid, s in self.w.spots.items() if s.cap > 0 and not self.w.is_open(sid, day)]
+        no_parking = [{"spot": sid, "name": s.short, "status": s.parking_status, "how_to_visit": s.alt_access,
+                       "restrictions": [r["note"] + f"（{r['start']}〜{r['end']}）" for r in self.w.restrictions(sid, day)]}
+                      for sid, s in self.w.spots.items() if s.cap <= 0]
         return {"day": day, "slots": [fmt(self.w.slot_start(i)) for i in range(self.w.n_slots)], "rows": rows,
+                "no_parking": no_parking, "closed_today": closed_today,
                 "note": "台数・上限はデモ用の仮の値。混み具合は予測で、実際の予約ではありません。"}
 
     # ---------------- 上限の判定
@@ -269,8 +391,10 @@ class Window:
         w = self.w
         t, here = wish.start, w.pos(wish.start_place)
         stops, travel_total, wait_total, peak_util, over = [], 0, 0, 0.0, False
+        want = set(wish.interests)
         for sid in order:
             s = w.spots[sid]
+            is_filler = sid not in wish.must and sid not in wish.likes and not (set(s.tags) & want)
             mv = w.travel(here, (s.lat, s.lon))
             arrive0 = t + mv
             best = None
@@ -280,11 +404,15 @@ class Window:
                 arr = arrive0 + wt
                 if arr + s.stay > wish.end:
                     break
+                if not w.can_park(sid, wish.day, arr, s.stay):
+                    continue                           # 車両規制中・駐車場の時間外は、その時刻には入れない
                 cells = w.slots_covering(arr, s.stay)
                 if not cells:
                     break
                 ok = all(tab[sid][i] + 1 <= self.allowed(sid, i, wish, now_min) for i in cells)
                 util = max((tab[sid][i] + 1) / s.cap for i in cells)
+                if is_filler and util > FILLER_HEADROOM:
+                    ok = False                         # 待ち時間の行き先は、満杯近くまで詰めない
                 comfy = util <= {"low": 0.7, "mid": 0.85, "high": 1.0}[wish.crowd]
                 cand = (arr, wt, util, ok)
                 if ok and comfy:
@@ -322,7 +450,7 @@ class Window:
         N = 0.5 * (1.0 if all(m in visited for m in wish.must) else 0) + 0.5 * min(1.0, match / target)
         D = max(0.0, 1.0 - plan["peak_util"])
         avail = max(60, wish.end - wish.start)
-        T = max(0.0, 1.0 - (plan["travel"] + plan["wait"]) / avail)
+        T = max(0.0, 1.0 - (plan["travel"] + 2 * plan["wait"]) / avail)   # 何もしない待ちは移動より重く数える
         tags = set(itertools.chain.from_iterable(w.spots[v].tags for v in visited))
         E = min(1.0, len(tags) / 5)
         a, b, c, d = WEIGHTS[wish.crowd]
@@ -331,16 +459,18 @@ class Window:
                          "E": round(E, 2)}
         return plan
 
-    def candidates(self, wish: Wish) -> list:
-        """行き先の候補: 必須 + 名前を挙げた場所 + 興味ごとに1つ + 興味に合う場所（人気順）。最大6か所"""
+    def candidates(self, wish: Wish, fast: bool = False, fillers: bool = True, tab: dict | None = None) -> list:
+        """行き先の候補: 必須 + 名前を挙げた場所 + 興味ごとに1つ + 興味に合う場所（人気順）。
+        必須の場所があるときは「待ち時間の行き先」を、全スポットの中から旅行者との相性と受け入れ余力で2つ選んで足す。"""
         w = self.w
-        cands = list(dict.fromkeys(wish.must + wish.likes))
+        cands = [c for c in dict.fromkeys(wish.must + wish.likes) if w.car_ok(c, wish.day)]
         want = set(wish.interests)
         for tag in wish.interests:                     # 興味ごとに一番人気の場所を1つ
-            best = max((s for s in w.spots.values() if tag in s.tags), key=lambda s: s.popularity, default=None)
+            best = max((s for s in w.spots.values() if tag in s.tags and w.car_ok(s.id, wish.day)),
+                       key=lambda s: s.popularity, default=None)
             if best and best.id not in cands and len(cands) < 6:
                 cands.append(best.id)
-        scored = sorted((s for s in w.spots.values() if s.id not in cands),
+        scored = sorted((s for s in w.spots.values() if s.id not in cands and w.car_ok(s.id, wish.day)),
                         key=lambda s: (-len(set(s.tags) & want), -s.popularity))
         for s in scored:
             if len(cands) >= 6:
@@ -348,12 +478,34 @@ class Window:
             if want and not (set(s.tags) & want) and len(cands) >= 4:
                 continue
             cands.append(s.id)
+        if wish.must and fillers:
+            cands = cands[:5] if fast else cands
+            for f in self.wait_spots(wish, tab, exclude=cands, k=2):
+                cands.append(f)
         return cands
+
+    def wait_spots(self, wish: Wish, tab: dict | None, exclude: list, k: int = 2) -> list:
+        """待ち時間の行き先を選ぶ。相性（興味・休憩向きか）− 旅行者の時間帯の混み具合（この人を足した後）"""
+        w = self.w
+        tab = tab or self.load_table(wish.day)
+        lo, hi = max(0, w.slot_of(wish.start)), min(w.n_slots, w.slot_of(wish.end))
+        want = set(wish.interests)
+        scored = []
+        for s in w.spots.values():
+            if s.id in exclude or not w.car_ok(s.id, wish.day):
+                continue
+            fit = len(set(s.tags) & want) + (0.5 if set(s.tags) & REST_TAGS else 0)
+            if fit == 0:
+                continue                               # 興味がなく休憩にも向かない場所には送らない
+            utils = [(tab[s.id][i] + 1) / s.cap for i in range(lo, hi)] or [1.0]
+            room = sum(1 for u in utils if u <= FILLER_HEADROOM) / len(utils)   # 余裕のあるコマの割合
+            scored.append((fit * 0.5 + room, s.id))
+        return [sid for _, sid in sorted(scored, reverse=True)[:k]]
 
     def naive_plan(self, wish: Wish, tab: dict | None = None) -> dict:
         """いつもの回り方: 有名な順に、待たずに回る（比較用）"""
         tab = tab or self.load_table(wish.day)
-        cands = self.candidates(wish)
+        cands = self.candidates(wish, fillers=False)
         must = sorted([c for c in cands if c in wish.must], key=lambda c: -self.w.spots[c].popularity)
         rest = [c for c in cands if c not in wish.must]
         order, here = list(must), self.w.pos(wish.start_place)
@@ -372,6 +524,8 @@ class Window:
             arr = t + mv
             if arr + s.stay > wish.end:
                 break
+            if not self.w.can_park(sid, wish.day, arr, s.stay):
+                continue
             cells = self.w.slots_covering(arr, s.stay)
             util = max(((tab[sid][i] + 1) / s.cap for i in cells), default=0)
             stops.append({"spot": sid, "name": s.name, "arrive": arr, "stay": s.stay, "travel": mv, "wait": 0,
@@ -381,15 +535,15 @@ class Window:
             t, here = arr + s.stay, (s.lat, s.lon)
         return {"stops": stops, "travel": travel, "wait": 0, "peak_util": peak, "over": False, "end": t}
 
-    def make_plans(self, wish: Wish, tab: dict | None = None, now_min="auto", k: int = 3) -> list:
+    def make_plans(self, wish: Wish, tab: dict | None = None, now_min="auto", k: int = 3, fast: bool = False) -> list:
         tab = tab or self.load_table(wish.day)
         if now_min == "auto":
             now_min = self._now_min(wish.day)
-        cands = self.candidates(wish)
+        cands = self.candidates(wish, fast=fast, tab=tab)
         must = [c for c in cands if c in wish.must]
         others = [c for c in cands if c not in wish.must]
         plans = []
-        for r in range(min(4, len(others)), -1, -1):
+        for r in range(min(4 if len(others) <= 5 else 3, len(others)), -1, -1):
             for sub in itertools.combinations(others, r):
                 for order in itertools.permutations(must + list(sub)):
                     p = self._schedule(order, wish, tab, now_min)
@@ -434,6 +588,8 @@ class Window:
                 tips.append("この場所はどの時間も上限に近く、混雑が予想されます")
             if s.note:
                 tips.append(s.note)
+            if s.cap_trust not in ("official", "secondary", "operator"):
+                tips.append("この駐車場の台数は未確認のため、混み具合の予測は仮の値です")
             stops.append({"spot": x["spot"], "name": s.name, "arrive": fmt(x["arrive"]),
                           "leave": fmt(x["arrive"] + x["stay"]), "drive_min": x["travel"],
                           "crowd": crowd_word(x["util"]), "util": x["util"], "tips": tips})
@@ -443,12 +599,19 @@ class Window:
 
     # ---------------- 窓口の操作
     def get_options(self, wish: Wish, agent: str = "ai") -> dict:
+        closed = [x for x in wish.must + wish.likes if not self.w.is_open(x, wish.day)]
+        no_car = [x for x in wish.must + wish.likes if x not in closed and not self.w.car_ok(x, wish.day)]
+        drop = closed + no_car
+        if drop:                                     # 閉鎖中・車で行けない場所は外して、そのことと行き方を伝える
+            wish.must = [x for x in wish.must if x not in drop]
+            wish.likes = [x for x in wish.likes if x not in drop]
         tab = self.load_table(wish.day)
         plans = self.make_plans(wish, tab)
         naive = self.naive_plan(wish, tab)
         oid = "O-" + uuid.uuid4().hex[:6]
         self.offers[oid] = {"id": oid, "wish": wish.__dict__, "plans": plans,
                             "expires_at": time.time() + self.w.offer_minutes * 60}
+        self.count(wish.day, [x["spot"] for p in plans for x in p["stops"]], "recommended")
         self.log("offer", f"{agent} が候補をもらいました（{len(plans)}案・{wish.label()[:3]}）")
         out = {
             "offer_id": oid, "day": wish.day, "slot_class": wish.label(),
@@ -462,6 +625,17 @@ class Window:
             "next": f"旅行者が選んだら hold_plan(offer_id='{oid}', plan_no=番号) で15分仮押さえ、了承後に confirm_plan。",
             "note": "混み具合はデモ用の仮データからの予測です。施設の予約ではありません。",
         }
+        if no_car:
+            out["no_car_access"] = [{"name": self.w.spots[x].name,
+                                     "reason": self.w.raw.get("parking_status_labels", {}).get(self.w.spots[x].parking_status, ""),
+                                     "how_to_visit": self.w.spots[x].alt_access,
+                                     "restrictions_today": [r["note"] + f"（{r['start']}〜{r['end']}）" for r in self.w.restrictions(x, wish.day)]}
+                                    for x in no_car]
+            out["no_car_message"] = (f"{'・'.join(self.w.spots[x].name for x in no_car)} は駐車場がないため、車の予定には入れていません。"
+                                     "行き方は no_car_access を見てください。")
+        if closed:
+            out["closed"] = [self.w.spots[x].name for x in closed]
+            out["closed_message"] = f"{'・'.join(out['closed'])} はこの時期は閉鎖のため、予定から外しました。"
         if not plans:
             out["message"] = "条件に合う予定が作れませんでした。時間帯を広げるか、必須の場所を減らしてください。"
         return out
@@ -493,6 +667,7 @@ class Window:
         self.bookings[hid] = {"id": hid, "day": wish.day, "status": "held", "agent": agent, "wish": wish.__dict__,
                               "priority": wish.priority, "stops": [dict(x) for x in plan["stops"]],
                               "created": time.time(), "expires_at": time.time() + self.w.hold_minutes * 60}
+        self.count(wish.day, [x["spot"] for x in plan["stops"]], "selected")
         self.log("hold", f"{agent} が仮押さえ: " + " → ".join(self.w.spots[x['spot']].short + fmt(x['arrive'])
                                                          for x in plan["stops"]), id=hid)
         self.save()
@@ -510,6 +685,7 @@ class Window:
         if b["status"] == "cancelled":
             return {"ok": False, "error": "cancelled", "message": "取り消し済みです。"}
         b["status"] = "confirmed"
+        self.count(b["day"], [x["spot"] for x in b["stops"] if not x.get("done")], "confirmed")
         self.log("confirm", f"{hold_id} を確定しました", id=hold_id)
         self.save()
         return {"ok": True, "hold_id": hold_id, "status": "confirmed",
@@ -568,6 +744,23 @@ class Window:
         return {"ok": True, "hold_id": hold_id, "status": old_status, "from": fmt(t_now),
                 "plan": self.describe(best, sub), "dropped": dropped,
                 "message": "組み直しました" + (f"（時間が足りず外した場所: {'・'.join(dropped)}）" if dropped else "")}
+
+    def report_visit(self, hold_id: str, spot_id: str) -> dict:
+        """旅行者が実際に着いたことを記録する（確定数と実訪問数を分けるため）"""
+        b = self.bookings.get(hold_id)
+        if not b or b["status"] not in ("held", "confirmed"):
+            return {"ok": False, "error": "not_active", "message": "有効な予定が見つかりません。"}
+        n = now_jst()
+        hit = next((x for x in b["stops"] if x["spot"] == spot_id), None)
+        if hit is None:
+            return {"ok": False, "error": "not_in_plan", "message": "予定に入っていない場所です。"}
+        hit["visited_at"] = n.strftime("%H:%M")
+        hit["visited_late_min"] = int(n.hour * 60 + n.minute - hit["arrive"]) if b["day"] == n.date().isoformat() else None
+        self.count(b["day"], [spot_id], "visited")
+        self.log("visit", f"{hold_id} が{self.w.spots[spot_id].short}に着きました", id=hold_id)
+        self.save()
+        return {"ok": True, "spot": self.w.spots[spot_id].name, "visited_at": hit["visited_at"],
+                "planned": fmt(hit["arrive"]), "late_min": hit["visited_late_min"]}
 
     def summary(self) -> dict:
         self._expire()
